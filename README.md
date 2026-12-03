@@ -134,6 +134,26 @@ python -m src.fao_prices.clean
 
 See the [FAOSTAT producer prices data dictionary](docs/fao_prices_data_dictionary.md).
 
+## Build Serving Tables
+
+Run after the four datasets are loaded. Each table in the `serving` schema is
+defined in `sql/serving/<table>.sql`, whose header states its grain, units, and
+rules. The build runs the files in dependency order, one transaction each, and
+stops at the first failure.
+
+```bash
+python -m src.serving.build                              # every table
+python -m src.serving.build supply_balance               # one or more tables
+psql -X -v ON_ERROR_STOP=1 -f sql/serving/checks.sql     # every check should pass
+```
+
+| Table | Grain | Source |
+| --- | --- | --- |
+| `serving.dim_country` | Country (UN M49), with PSD code, ACP name, EU-27 flag, role, analysis group | FAO, PSD, ACP |
+| `serving.supply_balance` | PSD geography × market year, metric tons in-shell basis | USDA PSD |
+| `serving.trade_flows` | Exporter × importer × calendar year, in-shell, both reported sides and a best estimate | FAO trade |
+| `serving.exporter_year` | Exporter × calendar year, totals, unit value, producer share, producer price | FAO trade, FAO prices |
+
 ## Optional S3 Upload
 
 Set your AWS profile once per terminal session.
@@ -165,7 +185,8 @@ Pistachio_Data_Eng_Final_Project/
 │   ├── acp_checks.sql
 │   ├── usda_psd.sql
 │   ├── fao_trade.sql
-│   └── fao_prices.sql
+│   ├── fao_prices.sql
+│   └── serving/         # One file per serving table, plus checks.sql
 ├── src/
 │   ├── common/          # Shared by every dataset
 │   │   ├── settings.py      # REPO_ROOT, S3 bucket and region
@@ -180,7 +201,9 @@ Pistachio_Data_Eng_Final_Project/
 │   │   └── clean.py         # validate, publish clean tables, log quality
 │   ├── usda_psd/
 │   ├── fao_trade/
-│   └── fao_prices/
+│   ├── fao_prices/
+│   └── serving/
+│       └── build.py         # rebuild the serving tables from sql/serving/
 └── data/          # Local data
     ├── raw/
     │   ├── acp/
