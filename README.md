@@ -22,16 +22,59 @@ psql -X -v ON_ERROR_STOP=1 -f sql/fao_prices.sql
 
 For another PostgreSQL server, set `PGHOST`, `PGPORT`, `PGUSER`, and `PGDATABASE`. Use `~/.pgpass` for password authentication.
 
+## Shared Database (AWS RDS)
+
+The team shares one PostgreSQL 17 database on Amazon RDS. It holds
+the `raw`, `clean`, and `serving` schemas. The pipeline runs as `postgres` and
+writes `raw` and `clean`. Teammates connect as `team`, which can read all three
+schemas and create tables in `serving`. Ask the database owner for the password.
+
+1. Download the RDS certificate bundle once:
+
+   ```bash
+   mkdir -p ~/.postgresql
+   curl -o ~/.postgresql/rds-global-bundle.pem https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem
+   ```
+
+2. Store your password in `~/.pgpass` (replace `<user>` and `<password>`):
+
+   ```bash
+   echo "pistachio-db.cefceqasov05.us-east-1.rds.amazonaws.com:5432:pistachio:<user>:<password>" >> ~/.pgpass
+   chmod 600 ~/.pgpass
+   ```
+
+3. Point `psql` and the pipeline at RDS in each terminal session (use `postgres`
+   or `team` for `PGUSER`):
+
+   ```bash
+   export PGHOST="pistachio-db.cefceqasov05.us-east-1.rds.amazonaws.com"
+   export PGPORT=5432
+   export PGUSER=team
+   export PGDATABASE=pistachio
+   export PGSSLMODE=verify-full
+   export PGSSLROOTCERT="$HOME/.postgresql/rds-global-bundle.pem"
+   ```
+
+4. Test the connection with `psql -c "select current_user;"`.
+
+To switch back to a local database, run
+`unset PGHOST PGPORT PGUSER PGSSLMODE PGSSLROOTCERT`.
+
 ## Run ACP Dataset
 
-Run from the repository root. Set `REPORT_MONTH` in `src/acp/config.py` and
-adjust `PDF_PATH` if the filename differs.
+Run from the repository root. Report months and their PDF links are listed in
+`REPORT_URLS` in `src/acp/config.py`; add a line there for each new month.
+The runner downloads any missing PDF to `data/raw/acp/YYYY-MM/`, then runs
+extract, ingestion, and clean for each month in order, stopping at the first failure.
 
 ```bash
-python -m src.acp.extract &&
-python -m src.acp.ingestion &&
-python -m src.acp.clean
+python -m src.acp.run_months 2026-10 --upload-s3   # one or more months
+python -m src.acp.run_months --all --upload-s3     # every month in REPORT_URLS
+psql -X -v ON_ERROR_STOP=1 -f sql/acp_checks.sql   # cross-report checks
 ```
+
+To run a single step by hand, use `python -m src.acp.extract|ingestion|clean`
+with the PDF path or report month, as `run_months` does.
 
 See the [ACP data dictionary](docs/acp_data_dictionary.md).
 

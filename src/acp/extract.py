@@ -1,6 +1,7 @@
 """Register an existing ACP PDF and write its source manifest."""
 
 import argparse
+import calendar
 import hashlib
 import json
 import re
@@ -14,19 +15,29 @@ if __package__:
 else:
     from config import EXTRACT_DIR, PDF_PATH
 
-MONTH_NAMES = {"2026-09": "September", "2026-10": "October"}
+MONTH_NAMES = tuple(calendar.month_name)[1:]
 SOURCE_PAGE = "https://acpistachios.org/industry-resources/shipment-reports/"
+
+
+def month_name(report_month):
+    """Return the English month name printed in the report, e.g. 2026-09 -> September."""
+    return MONTH_NAMES[int(report_month[5:7]) - 1]
 
 
 def build_manifest(filename, pdf_bytes, source_url=None, retrieved_at=None):
     """Read report metadata and record the identity of the untouched PDF."""
     with pdfplumber.open(BytesIO(pdf_bytes)) as pdf:
         heading = pdf.pages[0].extract_text()
-    month = next((key for key, name in MONTH_NAMES.items()
-                  if f"{name} 2026 Year to Date Summary - Pounds" in heading), None)
+    summary = re.search(rf"\b({'|'.join(MONTH_NAMES)}) (\d{{4}}) Year to Date Summary - Pounds\b", heading)
     crop_year = re.search(r"\b(\d{4})-(\d{4}) Crop Year\b", heading)
-    if not month or not crop_year:
+    if not summary or not crop_year:
         raise ValueError("Unrecognized ACP report heading or crop year")
+    month_number = MONTH_NAMES.index(summary[1]) + 1
+    month = f"{summary[2]}-{month_number:02d}"
+    # A crop year runs September through August.
+    start_year = int(summary[2]) if month_number >= 9 else int(summary[2]) - 1
+    if crop_year.groups() != (str(start_year), str(start_year + 1)):
+        raise ValueError(f"Report month {month} is outside crop year {'-'.join(crop_year.groups())}")
     return {
         "report_month": month, "crop_year": "/".join(crop_year.groups()),
         "source_page": SOURCE_PAGE, "source_url": source_url,

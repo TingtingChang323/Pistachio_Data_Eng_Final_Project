@@ -11,11 +11,11 @@ import pdfplumber
 if __package__:
     from .config import EXTRACT_DIR, PDF_PATH
     from .database import RAW_TABLES, query, json_value
-    from .extract import MONTH_NAMES, build_manifest
+    from .extract import build_manifest, month_name as report_month_name
 else:
     from config import EXTRACT_DIR, PDF_PATH
     from database import RAW_TABLES, query, json_value
-    from extract import MONTH_NAMES, build_manifest
+    from extract import build_manifest, month_name as report_month_name
 
 FORMS = ("open_inshell", "closed_shell", "shelling_stock", "kernels", "total")
 
@@ -122,7 +122,7 @@ def position_cells(words, label_edge, bounds, label):
 def parse_report(pdf_bytes, manifest):
     """Return raw rows from the three selected ACP report sections."""
     rows = {kind: [] for kind in RAW_TABLES}
-    month_name = MONTH_NAMES[manifest["report_month"]]
+    month_name = report_month_name(manifest["report_month"])
     with pdfplumber.open(BytesIO(pdf_bytes)) as pdf:
         if len(pdf.pages) not in (12, 13):
             raise ValueError("Unexpected ACP report page count")

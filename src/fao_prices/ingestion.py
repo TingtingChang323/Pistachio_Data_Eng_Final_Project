@@ -84,7 +84,7 @@ def main() -> None:
         count = ingest(args.retrieved_on, args.source)
     except (OSError, ValueError, RuntimeError, KeyError) as error:
         parser.exit(1, f"{error}\n")
-    print(f"FAO producer price raw rows: {count}")
+    print(f"Ingestion successful. Verified {count} raw rows in PostgreSQL.")
 
 
 if __name__ == "__main__":
