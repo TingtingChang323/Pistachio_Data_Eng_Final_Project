@@ -23,8 +23,8 @@ import zipfile
 from datetime import date
 from pathlib import Path
 
-from src.usda_psd.extract import write_manifest
-from src.usda_psd.quality_log import write_csv
+from src.common.files import write_manifest
+from src.common.quality_log import write_csv
 
 from .config import (
     ARCHIVE_FILE, CODE_LIST_FILES, DATASET, DOWNLOAD_DATE, EXTRACT_FILE, ITEM_CODE,
@@ -150,7 +150,7 @@ def upload_archive(path: Path, retrieved_on: date, manifest: dict) -> None:
     """Archive the original zip on S3 and record its location in the manifest."""
     from botocore.exceptions import BotoCoreError, ClientError
 
-    from src.acp.s3_upload import upload_raw_object
+    from src.common.s3 import upload_raw_object
 
     try:
         result = upload_raw_object(

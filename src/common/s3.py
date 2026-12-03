@@ -41,22 +41,3 @@ def upload_raw_object(source_bytes, *, bucket, region, key, content_type):
                 raise ValueError(f"S3 already contains different content at {uri}.") from None
             created = False
     return UploadResult(uri, response.get("VersionId"), created)
-
-
-def upload_pdf(pdf_bytes, filename, report_month):
-    """Archive an ACP PDF and format the result for the ACP command line."""
-    if __package__:
-        from .config import S3_BUCKET, S3_REGION
-    else:
-        from config import S3_BUCKET, S3_REGION
-
-    result = upload_raw_object(
-        pdf_bytes,
-        bucket=S3_BUCKET,
-        region=S3_REGION,
-        key=f"raw/acp/{report_month}/{filename}",
-        content_type="application/pdf",
-    )
-    status = "Uploaded" if result.created else "Skipped (identical PDF)"
-    version = f" (VersionId: {result.version_id})" if result.version_id else ""
-    return f"{status}: {result.uri}{version}"

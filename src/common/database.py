@@ -5,12 +5,6 @@ import json
 import os
 import subprocess
 
-RAW_TABLES = {
-    "inventory": "raw.acp_inventory",
-    "shipments": "raw.acp_shipments",
-    "export_destinations": "raw.acp_export_destinations",
-}
-
 
 def json_value(value):
     """Encode data as a SQL JSONB expression without interpolating raw text."""

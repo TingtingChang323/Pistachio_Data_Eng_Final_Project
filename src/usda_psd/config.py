@@ -3,7 +3,7 @@
 from datetime import date
 from pathlib import Path
 
-from src.acp.config import REPO_ROOT, S3_BUCKET, S3_REGION
+from src.common.settings import REPO_ROOT, S3_BUCKET, S3_REGION
 
 DATA_DIR = REPO_ROOT / "data"
 DATASET = "usda_psd"

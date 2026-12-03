@@ -1,18 +1,22 @@
-"""Editable defaults for the local ACP pipeline."""
+"""Paths and defaults for the ACP monthly inventory and shipment reports."""
 
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-REPORT_MONTH = "2026-09"
-RAW_DIR = REPO_ROOT / "data/raw/acp"
-EXTRACT_DIR = REPO_ROOT / "data/extract/acp"
-PDF_PATH = RAW_DIR / REPORT_MONTH / f"{REPORT_MONTH.replace('-', '_')}.pdf"
-CLEAN_CSV_DIR = REPO_ROOT / "data/clean/acp" / REPORT_MONTH
-QUALITY_LOG_PATH = REPO_ROOT / "data/quality/acp/quality_log.csv"
-S3_BUCKET = "pistachio-project"
-S3_REGION = "us-east-1"
+from src.common.settings import REPO_ROOT, S3_BUCKET, S3_REGION
 
-# Pounds editions listed on https://acpistachios.org/industry-resources/shipment-reports/.
+DATA_DIR = REPO_ROOT / "data"
+DATASET = "acp"
+REPORT_MONTH = "2026-09"
+SOURCE_PAGE = "https://acpistachios.org/industry-resources/shipment-reports/"
+QUALITY_LOG_PATH = DATA_DIR / "quality" / DATASET / "quality_log.csv"
+
+RAW_TABLES = {
+    "inventory": "raw.acp_inventory",
+    "shipments": "raw.acp_shipments",
+    "export_destinations": "raw.acp_export_destinations",
+}
+
+# Pounds editions listed on SOURCE_PAGE.
 # When ACP posts a revised edition, it replaces the original here.
 _UPLOADS = "https://acpistachios.wpenginepowered.com/wp-content/uploads"
 REPORT_URLS = {
@@ -33,6 +37,11 @@ REPORT_URLS = {
 }
 
 
-def pdf_path_for(report_month):
+def batch_dir(layer: str, report_month: str) -> Path:
+    """Locate a data layer by report month, e.g. data/clean/acp/2026-09."""
+    return DATA_DIR / layer / DATASET / report_month
+
+
+def pdf_path(report_month: str) -> Path:
     """Locate a report month's original PDF, e.g. data/raw/acp/2026-09/2026_09.pdf."""
-    return RAW_DIR / report_month / f"{report_month.replace('-', '_')}.pdf"
+    return batch_dir("raw", report_month) / f"{report_month.replace('-', '_')}.pdf"

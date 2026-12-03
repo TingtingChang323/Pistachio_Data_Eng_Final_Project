@@ -64,17 +64,27 @@ To switch back to a local database, run
 
 Run from the repository root. Report months and their PDF links are listed in
 `REPORT_URLS` in `src/acp/config.py`; add a line there for each new month.
-The runner downloads any missing PDF to `data/raw/acp/YYYY-MM/`, then runs
-extract, ingestion, and clean for each month in order, stopping at the first failure.
+Extract downloads the PDF to `data/raw/acp/YYYY-MM/` when it is missing.
+The default month is `REPORT_MONTH` in the same file.
 
 ```bash
-python -m src.acp.run_months 2026-10 --upload-s3   # one or more months
-python -m src.acp.run_months --all --upload-s3     # every month in REPORT_URLS
-psql -X -v ON_ERROR_STOP=1 -f sql/acp_checks.sql   # cross-report checks
+python -m src.acp.extract --report-month 2026-10 &&
+python -m src.acp.ingestion --report-month 2026-10 &&
+python -m src.acp.clean --report-month 2026-10
 ```
 
-To run a single step by hand, use `python -m src.acp.extract|ingestion|clean`
-with the PDF path or report month, as `run_months` does.
+- **CSV export** Add `--export-csv` to the clean command.
+- **Several months** Run the three commands for each month in order. The loop stops at the first failure.
+
+  ```bash
+  for month in 2025-09 2025-10 2025-11; do
+    python -m src.acp.extract --report-month "$month" --upload-s3 &&
+    python -m src.acp.ingestion --report-month "$month" &&
+    python -m src.acp.clean --report-month "$month" --export-csv || break
+  done
+  ```
+
+- **Cross-report checks** After loading, run `psql -X -v ON_ERROR_STOP=1 -f sql/acp_checks.sql`.
 
 See the [ACP data dictionary](docs/acp_data_dictionary.md).
 
@@ -152,18 +162,22 @@ Pistachio_Data_Eng_Final_Project/
 │   └── fao_prices_data_dictionary.md
 ├── sql/
 │   ├── acp.sql
+│   ├── acp_checks.sql
 │   ├── usda_psd.sql
 │   ├── fao_trade.sql
 │   └── fao_prices.sql
 ├── src/
-│   ├── acp/
-│   │   ├── extract.py
-│   │   ├── ingestion.py
-│   │   ├── clean.py
-│   │   ├── config.py
-│   │   ├── quality_log.py
-│   │   ├── s3_upload.py
-│   │   └── database.py
+│   ├── common/          # Shared by every dataset
+│   │   ├── settings.py      # REPO_ROOT, S3 bucket and region
+│   │   ├── database.py      # psql query and JSONB helpers
+│   │   ├── s3.py            # Upload or verify a raw object
+│   │   ├── files.py         # Atomic manifest writes
+│   │   └── quality_log.py   # Findings log for download-dated sources
+│   ├── acp/             # Each dataset has the same four modules:
+│   │   ├── config.py        # paths and defaults
+│   │   ├── extract.py       # register the source file and write its manifest
+│   │   ├── ingestion.py     # load source cells into raw tables
+│   │   └── clean.py         # validate, publish clean tables, log quality
 │   ├── usda_psd/
 │   ├── fao_trade/
 │   └── fao_prices/

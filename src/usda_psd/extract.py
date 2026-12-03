@@ -10,7 +10,8 @@ import re
 from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+
+from src.common.files import write_manifest
 
 from .config import DATASET, DOWNLOAD_DATE, S3_BUCKET, S3_REGION, SOURCE_FILE, SOURCE_URL, batch_dir
 
@@ -101,19 +102,6 @@ def build_manifest(path: Path, source_bytes: bytes, retrieved_on: date) -> dict:
     }
 
 
-def write_manifest(path: Path, manifest: dict) -> None:
-    """Replace the manifest atomically so readers see a complete JSON document."""
-    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as file:
-        temporary_path = Path(file.name)
-        try:
-            json.dump(manifest, file, indent=2)
-            file.write("\n")
-            file.close()
-            temporary_path.replace(path)
-        finally:
-            temporary_path.unlink(missing_ok=True)
-
-
 def register(path: Path, retrieved_on: date, *, upload_s3: bool = False) -> Path:
     """Save source metadata, verify an existing batch, and optionally archive the export."""
     source_bytes = path.read_bytes()
@@ -135,7 +123,7 @@ def register(path: Path, retrieved_on: date, *, upload_s3: bool = False) -> Path
         if upload_s3:
             from botocore.exceptions import BotoCoreError, ClientError
 
-            from src.acp.s3_upload import upload_raw_object
+            from src.common.s3 import upload_raw_object
 
             try:
                 result = upload_raw_object(
