@@ -22,7 +22,7 @@ import json
 from datetime import date
 from pathlib import Path
 
-from src.usda_psd.extract import write_manifest
+from src.common.files import write_manifest
 
 from .config import DATASET, DOWNLOAD_DATE, S3_BUCKET, S3_REGION, SOURCE_FILE, SOURCE_URL, batch_dir
 
@@ -75,7 +75,7 @@ def upload_source(path: Path, source_bytes: bytes, retrieved_on: date, manifest:
     """Archive the original export on S3 and record its location in the manifest."""
     from botocore.exceptions import BotoCoreError, ClientError
 
-    from src.acp.s3_upload import upload_raw_object
+    from src.common.s3 import upload_raw_object
 
     try:
         result = upload_raw_object(

@@ -21,9 +21,9 @@ from collections import defaultdict
 from datetime import date
 from decimal import Decimal
 
-from src.acp.database import json_value, query
+from src.common.database import json_value, query
 from src.fao_trade.clean import decimal_text, observe, require
-from src.usda_psd.quality_log import Finding, write_csv, write_log
+from src.common.quality_log import Finding, write_csv, write_log
 
 from .config import CLEAN_FILE, DOWNLOAD_DATE, QUALITY_LOG_PATH, batch_dir
 from .extract import COLUMNS

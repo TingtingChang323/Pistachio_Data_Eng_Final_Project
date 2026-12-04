@@ -1,4 +1,4 @@
-"""Store USDA PSD quality findings and complete CSV exports."""
+"""Store quality findings for download-dated sources (USDA PSD, FAOSTAT) and write CSV exports."""
 
 import csv
 import fcntl

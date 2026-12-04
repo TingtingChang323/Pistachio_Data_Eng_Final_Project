@@ -4,18 +4,13 @@ import argparse
 import json
 import re
 from io import BytesIO
-from pathlib import Path
 
 import pdfplumber
 
-if __package__:
-    from .config import EXTRACT_DIR, PDF_PATH
-    from .database import RAW_TABLES, query, json_value
-    from .extract import MONTH_NAMES, build_manifest
-else:
-    from config import EXTRACT_DIR, PDF_PATH
-    from database import RAW_TABLES, query, json_value
-    from extract import MONTH_NAMES, build_manifest
+from src.common.database import json_value, query
+
+from .config import RAW_TABLES, REPORT_MONTH, batch_dir, pdf_path
+from .extract import build_manifest, month_name as report_month_name
 
 FORMS = ("open_inshell", "closed_shell", "shelling_stock", "kernels", "total")
 
@@ -122,7 +117,7 @@ def position_cells(words, label_edge, bounds, label):
 def parse_report(pdf_bytes, manifest):
     """Return raw rows from the three selected ACP report sections."""
     rows = {kind: [] for kind in RAW_TABLES}
-    month_name = MONTH_NAMES[manifest["report_month"]]
+    month_name = report_month_name(manifest["report_month"])
     with pdfplumber.open(BytesIO(pdf_bytes)) as pdf:
         if len(pdf.pages) not in (12, 13):
             raise ValueError("Unexpected ACP report page count")
@@ -163,11 +158,12 @@ def ingest(manifest, rows):
 def main():
     """Verify the registered PDF and load its selected sections."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("pdf", nargs="?", type=Path, default=PDF_PATH)
+    parser.add_argument("--report-month", default=REPORT_MONTH, help="Report month, YYYY-MM")
     args = parser.parse_args()
-    pdf_bytes = args.pdf.read_bytes()
-    source = build_manifest(args.pdf.name, pdf_bytes)
-    manifest_path = EXTRACT_DIR / source["report_month"] / "manifest.json"
+    path = pdf_path(args.report_month)
+    pdf_bytes = path.read_bytes()
+    source = build_manifest(path.name, pdf_bytes)
+    manifest_path = batch_dir("extract", args.report_month) / "manifest.json"
     if not manifest_path.is_file():
         parser.error(f"Manifest not found: {manifest_path}. Run extract.py first.")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))

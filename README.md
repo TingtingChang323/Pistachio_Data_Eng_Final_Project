@@ -22,16 +22,69 @@ psql -X -v ON_ERROR_STOP=1 -f sql/fao_prices.sql
 
 For another PostgreSQL server, set `PGHOST`, `PGPORT`, `PGUSER`, and `PGDATABASE`. Use `~/.pgpass` for password authentication.
 
+## Shared Database (AWS RDS)
+
+The team shares one PostgreSQL 17 database on Amazon RDS. It holds
+the `raw`, `clean`, and `serving` schemas. The pipeline runs as `postgres` and
+writes `raw` and `clean`. Teammates connect as `team`, which can read all three
+schemas and create tables in `serving`. Ask the database owner for the password.
+
+1. Download the RDS certificate bundle once:
+
+   ```bash
+   mkdir -p ~/.postgresql
+   curl -o ~/.postgresql/rds-global-bundle.pem https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem
+   ```
+
+2. Store your password in `~/.pgpass` (replace `<user>` and `<password>`):
+
+   ```bash
+   echo "pistachio-db.cefceqasov05.us-east-1.rds.amazonaws.com:5432:pistachio:<user>:<password>" >> ~/.pgpass
+   chmod 600 ~/.pgpass
+   ```
+
+3. Point `psql` and the pipeline at RDS in each terminal session (use `postgres`
+   or `team` for `PGUSER`):
+
+   ```bash
+   export PGHOST="pistachio-db.cefceqasov05.us-east-1.rds.amazonaws.com"
+   export PGPORT=5432
+   export PGUSER=team
+   export PGDATABASE=pistachio
+   export PGSSLMODE=verify-full
+   export PGSSLROOTCERT="$HOME/.postgresql/rds-global-bundle.pem"
+   ```
+
+4. Test the connection with `psql -c "select current_user;"`.
+
+To switch back to a local database, run
+`unset PGHOST PGPORT PGUSER PGSSLMODE PGSSLROOTCERT`.
+
 ## Run ACP Dataset
 
-Run from the repository root. Set `REPORT_MONTH` in `src/acp/config.py` and
-adjust `PDF_PATH` if the filename differs.
+Run from the repository root. Report months and their PDF links are listed in
+`REPORT_URLS` in `src/acp/config.py`; add a line there for each new month.
+Extract downloads the PDF to `data/raw/acp/YYYY-MM/` when it is missing.
+The default month is `REPORT_MONTH` in the same file.
 
 ```bash
-python -m src.acp.extract &&
-python -m src.acp.ingestion &&
-python -m src.acp.clean
+python -m src.acp.extract --report-month 2026-10 &&
+python -m src.acp.ingestion --report-month 2026-10 &&
+python -m src.acp.clean --report-month 2026-10
 ```
+
+- **CSV export** Add `--export-csv` to the clean command.
+- **Several months** Run the three commands for each month in order. The loop stops at the first failure.
+
+  ```bash
+  for month in 2025-09 2025-10 2025-11; do
+    python -m src.acp.extract --report-month "$month" --upload-s3 &&
+    python -m src.acp.ingestion --report-month "$month" &&
+    python -m src.acp.clean --report-month "$month" --export-csv || break
+  done
+  ```
+
+- **Cross-report checks** After loading, run `psql -X -v ON_ERROR_STOP=1 -f sql/acp_checks.sql`.
 
 See the [ACP data dictionary](docs/acp_data_dictionary.md).
 
@@ -81,6 +134,29 @@ python -m src.fao_prices.clean
 
 See the [FAOSTAT producer prices data dictionary](docs/fao_prices_data_dictionary.md).
 
+## Build Serving Tables
+
+Run after the four datasets are loaded. Each table in the `serving` schema is
+defined in `sql/serving/<table>.sql`, whose header states its grain, units, and
+rules. The build runs the files in dependency order, one transaction each, and
+stops at the first failure.
+
+```bash
+python -m src.serving.build                              # every table
+python -m src.serving.build supply_balance               # one or more tables
+psql -X -v ON_ERROR_STOP=1 -f sql/serving/checks.sql     # every check should pass
+```
+
+| Table | Grain | Source |
+| --- | --- | --- |
+| `serving.dim_country` | Country (UN M49), with PSD code, ACP name, EU-27 flag, role, analysis group | FAO, PSD, ACP |
+| `serving.supply_balance` | PSD geography × market year, metric tons in-shell basis | USDA PSD |
+| `serving.trade_flows` | Exporter × importer × calendar year, in-shell, both reported sides and a best estimate | FAO trade |
+| `serving.exporter_year` | Exporter × calendar year, totals, unit value, producer share, producer price | FAO trade, FAO prices |
+| `serving.us_shipments_monthly` | Report month × monthly/YTD × domestic/export × product form, pounds and metric tons | ACP |
+| `serving.us_export_destinations_monthly` | Report month × destination × product form, mapped to M49 | ACP |
+| `serving.us_inventory_monthly` | Report month × inventory item × product form | ACP |
+
 ## Optional S3 Upload
 
 Set your AWS profile once per terminal session.
@@ -109,21 +185,28 @@ Pistachio_Data_Eng_Final_Project/
 │   └── fao_prices_data_dictionary.md
 ├── sql/
 │   ├── acp.sql
+│   ├── acp_checks.sql
 │   ├── usda_psd.sql
 │   ├── fao_trade.sql
-│   └── fao_prices.sql
+│   ├── fao_prices.sql
+│   └── serving/         # One file per serving table, plus checks.sql
 ├── src/
-│   ├── acp/
-│   │   ├── extract.py
-│   │   ├── ingestion.py
-│   │   ├── clean.py
-│   │   ├── config.py
-│   │   ├── quality_log.py
-│   │   ├── s3_upload.py
-│   │   └── database.py
+│   ├── common/          # Shared by every dataset
+│   │   ├── settings.py      # REPO_ROOT, S3 bucket and region
+│   │   ├── database.py      # psql query and JSONB helpers
+│   │   ├── s3.py            # Upload or verify a raw object
+│   │   ├── files.py         # Atomic manifest writes
+│   │   └── quality_log.py   # Findings log for download-dated sources
+│   ├── acp/             # Each dataset has the same four modules:
+│   │   ├── config.py        # paths and defaults
+│   │   ├── extract.py       # register the source file and write its manifest
+│   │   ├── ingestion.py     # load source cells into raw tables
+│   │   └── clean.py         # validate, publish clean tables, log quality
 │   ├── usda_psd/
 │   ├── fao_trade/
-│   └── fao_prices/
+│   ├── fao_prices/
+│   └── serving/
+│       └── build.py         # rebuild the serving tables from sql/serving/
 └── data/          # Local data
     ├── raw/
     │   ├── acp/

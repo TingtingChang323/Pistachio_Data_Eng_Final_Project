@@ -2,22 +2,40 @@
 
 import argparse
 import csv
+import fcntl
 import json
 import re
 from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
-if __package__:
-    from .config import CLEAN_CSV_DIR, QUALITY_LOG_PATH, REPORT_MONTH
-    from .database import RAW_TABLES, json_value, query
-    from .ingestion import FORMS
-    from .quality_log import write_log
-else:
-    from config import CLEAN_CSV_DIR, QUALITY_LOG_PATH, REPORT_MONTH
-    from database import RAW_TABLES, json_value, query
-    from ingestion import FORMS
-    from quality_log import write_log
+from src.common.database import json_value, query
+
+from .config import QUALITY_LOG_PATH, RAW_TABLES, REPORT_MONTH, batch_dir
+from .ingestion import FORMS
+
+# ACP findings are keyed by report month and carry pound totals, so ACP keeps its
+# own log layout instead of the download-dated layout in src/common/quality_log.py.
+LOG_FIELDS = (
+    "report_month", "phase", "table", "check_name", "status", "observed_count",
+    "example", "severity", "decision", "calculated_lb", "reported_lb",
+    "difference_lb", "source_file",
+)
+
+# Inventory cells ACP printed wrong: (report_month, inventory_item, product_form) -> (printed, corrected).
+# 2025-09: the page 1 inventory table prints kernel domestic shipments as 7,813,020 lb, but the
+# shipment tables on pages 1 and 2 print 9,058,520, and the 2025-10 report's YTD minus October
+# also gives 9,058,520. The shipment figure is used, and the totals derived from it follow:
+# total_shipments = domestic + export, estimated_marketable_inventory = adjusted - total_shipments.
+INVENTORY_CORRECTIONS = {
+    ("2025-09", "domestic_shipments", "kernels"): (7813020, 9058520),
+    ("2025-09", "total_shipments", "kernels"): (10182698, 11428198),
+    ("2025-09", "estimated_marketable_inventory", "kernels"): (18509041, 17263541),
+    ("2025-09", "domestic_shipments", "total"): (19771464, 21016964),
+    ("2025-09", "total_shipments", "total"): (61836631, 63082131),
+    ("2025-09", "estimated_marketable_inventory", "total"): (1196668886, 1195423386),
+}
 
 NUMBER = re.compile(r"(?:-?[0-9]+|-?[0-9]{1,3}(?:,[0-9]{3})+|\((?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)\))")
 DETAIL_TYPES = ("country", "other_region")
@@ -40,6 +58,28 @@ def write_csv(path, fields, rows):
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         writer.writerows(rows)
+
+
+def write_log(path, month, source_file, findings):
+    """Replace one month's findings atomically while preserving other months."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.with_suffix(".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        prior = []
+        if path.exists():
+            with path.open(newline="", encoding="utf-8") as handle:
+                prior = [row for row in csv.DictReader(handle) if row["report_month"] != month]
+        with NamedTemporaryFile(mode="w", newline="", encoding="utf-8",
+                                dir=path.parent, delete=False) as handle:
+            temp_path = Path(handle.name)
+            writer = csv.DictWriter(handle, fieldnames=LOG_FIELDS, extrasaction="ignore")
+            writer.writeheader()
+            for row in prior:
+                writer.writerow(row)
+            for finding in findings:
+                writer.writerow({"report_month": month, "source_file": source_file,
+                                 **finding, "check_name": finding["check"]})
+        temp_path.replace(path)
 
 
 def check_destination_totals(raw_rows):
@@ -127,7 +167,13 @@ def build_clean(manifest, raw_inventory, raw_shipments, raw_destinations):
         for form, value in raw["cells"].items():
             if value is None:
                 continue  # Sparse inventory adjustments are not assumed to be zero.
-            inventory.append({"report_month": report_month, "as_of_date": as_of_date, "crop_year": crop_year, "inventory_item": raw["item"], "product_form": form, "quantity_lb": number(value), "source_file": source_file, "source_page": raw["source_page"]})
+            quantity = number(value)
+            correction = INVENTORY_CORRECTIONS.get((report_month, raw["item"], form))
+            if correction:
+                printed, quantity = correction
+                if number(value) != printed:
+                    raise ValueError(f"Correction expects {printed} for {raw['item']} {form}, raw has {value}")
+            inventory.append({"report_month": report_month, "as_of_date": as_of_date, "crop_year": crop_year, "inventory_item": raw["item"], "product_form": form, "quantity_lb": quantity, "source_file": source_file, "source_page": raw["source_page"]})
 
     shipments = []
     for raw in raw_shipments:
@@ -318,6 +364,17 @@ def run_clean(month, log_path, csv_dir=None):
                           table="export_destinations"),
                 "phase": phase, "status": "applied",
             })
+        corrections = [(key, values) for key, values in INVENTORY_CORRECTIONS.items() if key[0] == month]
+        if corrections:
+            (_, item, form), (printed, corrected) = corrections[0]
+            findings.append({
+                **finding("inventory_corrections", len(corrections),
+                          f"{item} {form}: printed {printed}, corrected {corrected}",
+                          "Replaced inventory cells that contradict the report's shipment tables; "
+                          "see INVENTORY_CORRECTIONS in src/acp/clean.py.",
+                          table="inventory"),
+                "phase": phase, "status": "applied",
+            })
 
         phase = "post_clean"
         checks = validate(tables["inventory"], tables["shipments"],
@@ -357,13 +414,12 @@ def run_clean(month, log_path, csv_dir=None):
 def main():
     """Clean one loaded report month and optionally export its CSVs."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("month", nargs="?", help="Report month (YYYY-MM)")
+    parser.add_argument("--report-month", default=REPORT_MONTH, help="Report month, YYYY-MM")
     parser.add_argument("--log", type=Path, default=QUALITY_LOG_PATH)
-    parser.add_argument("--csv-dir", type=Path)
+    parser.add_argument("--export-csv", action="store_true", help="Also export the clean tables to data/clean/acp/YYYY-MM/")
     args = parser.parse_args()
-    month = args.month or REPORT_MONTH
-    csv_dir = args.csv_dir if args.month or args.csv_dir is not None else CLEAN_CSV_DIR
-    print(json.dumps(run_clean(month, args.log, csv_dir), indent=2))
+    csv_dir = batch_dir("clean", args.report_month) if args.export_csv else None
+    print(json.dumps(run_clean(args.report_month, args.log, csv_dir), indent=2))
 
 
 if __name__ == "__main__":

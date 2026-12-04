@@ -18,7 +18,7 @@ import json
 from datetime import date
 from pathlib import Path
 
-from src.acp.database import json_value, query
+from src.common.database import json_value, query
 
 from .config import DOWNLOAD_DATE, batch_dir
 from .extract import parse_export
@@ -84,7 +84,7 @@ def main() -> None:
         count = ingest(args.retrieved_on, args.source)
     except (OSError, ValueError, RuntimeError, KeyError) as error:
         parser.exit(1, f"{error}\n")
-    print(f"FAO producer price raw rows: {count}")
+    print(f"Ingestion successful. Verified {count} raw rows in PostgreSQL.")
 
 
 if __name__ == "__main__":
