@@ -153,6 +153,9 @@ psql -X -v ON_ERROR_STOP=1 -f sql/serving/checks.sql     # every check should pa
 | `serving.supply_balance` | PSD geography × market year, metric tons in-shell basis | USDA PSD |
 | `serving.trade_flows` | Exporter × importer × calendar year, in-shell, both reported sides and a best estimate | FAO trade |
 | `serving.exporter_year` | Exporter × calendar year, totals, unit value, producer share, producer price | FAO trade, FAO prices |
+| `serving.us_shipments_monthly` | Report month × monthly/YTD × domestic/export × product form, pounds and metric tons | ACP |
+| `serving.us_export_destinations_monthly` | Report month × destination × product form, mapped to M49 | ACP |
+| `serving.us_inventory_monthly` | Report month × inventory item × product form | ACP |
 
 ## Optional S3 Upload
 

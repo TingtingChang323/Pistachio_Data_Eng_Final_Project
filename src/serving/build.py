@@ -21,6 +21,9 @@ TABLES = (
     "supply_balance",
     "trade_flows",
     "exporter_year",
+    "us_shipments_monthly",
+    "us_export_destinations_monthly",
+    "us_inventory_monthly",
 )
 
 

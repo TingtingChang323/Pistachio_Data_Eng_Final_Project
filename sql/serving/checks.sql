@@ -42,6 +42,22 @@ flow_totals AS (
     FROM serving.trade_flows
     GROUP BY year
 ),
+inventory AS (
+    -- One row per month and product form; missing items (blank PDF cells) count as zero.
+    SELECT report_month, product_form,
+           sum(quantity_lb) FILTER (WHERE inventory_item = 'carryover')                      AS carryover,
+           sum(quantity_lb) FILTER (WHERE inventory_item = 'crop_receipts')                  AS crop_receipts,
+           sum(quantity_lb) FILTER (WHERE inventory_item = 'gross_inventory')                AS gross,
+           sum(quantity_lb) FILTER (WHERE inventory_item IN ('inshell_shrinkage', 'shelling_adjustments',
+                                                             'other_adjustments'))           AS adjustments,
+           sum(quantity_lb) FILTER (WHERE inventory_item = 'adjusted_inventory')             AS adjusted,
+           sum(quantity_lb) FILTER (WHERE inventory_item = 'domestic_shipments')             AS domestic,
+           sum(quantity_lb) FILTER (WHERE inventory_item = 'export_shipments')               AS export,
+           sum(quantity_lb) FILTER (WHERE inventory_item = 'total_shipments')                AS shipped,
+           sum(quantity_lb) FILTER (WHERE inventory_item = 'estimated_marketable_inventory') AS marketable
+    FROM serving.us_inventory_monthly
+    GROUP BY report_month, product_form
+),
 serving_totals (attribute_name, serving_total) AS (
     SELECT 'Beginning Stocks', sum(beginning_stocks_mt) FROM serving.supply_balance
     UNION ALL SELECT 'Production', sum(production_mt) FROM serving.supply_balance
@@ -154,6 +170,54 @@ checks (check_name, failures) AS (
         WHERE p.snapshot_id = (SELECT snapshot_id FROM raw.fao_prices_snapshots
                                ORDER BY manifest ->> 'retrieved_on' DESC LIMIT 1)
           AND e.producer_price_usd_per_kg IS DISTINCT FROM p.producer_price_usd_per_kg
+        ORDER BY 1)
+
+    -- us_shipments_monthly ------------------------------------------------------
+
+    -- ACP prints a total across product forms; the four forms kept in serving must add up to it.
+    UNION ALL SELECT 'us_shipments_monthly: product forms add up to the ACP total', ARRAY(
+        SELECT acp.report_month || ' ' || acp.period_type || ' ' || acp.flow
+        FROM clean.acp_shipments AS acp
+        LEFT JOIN (SELECT report_month, period_type, flow, sum(quantity_lb) AS forms_lb
+                   FROM serving.us_shipments_monthly
+                   GROUP BY report_month, period_type, flow) AS s USING (report_month, period_type, flow)
+        WHERE acp.product_form = 'total' AND acp.flow <> 'total'
+          AND acp.quantity_lb IS DISTINCT FROM s.forms_lb
+        ORDER BY 1)
+
+    -- us_export_destinations_monthly --------------------------------------------
+
+    UNION ALL SELECT 'us_export_destinations_monthly: destinations add up to monthly exports', ARRAY(
+        SELECT s.report_month || ' ' || s.product_form
+        FROM serving.us_shipments_monthly AS s
+        LEFT JOIN (SELECT report_month, product_form, sum(quantity_lb) AS destinations_lb
+                   FROM serving.us_export_destinations_monthly
+                   GROUP BY report_month, product_form) AS d USING (report_month, product_form)
+        WHERE s.flow = 'export' AND s.period_type = 'monthly'
+          AND s.quantity_lb IS DISTINCT FROM d.destinations_lb
+        ORDER BY 1)
+
+    UNION ALL SELECT 'us_export_destinations_monthly: every country has an M49 code', ARRAY(
+        SELECT DISTINCT acp_destination FROM serving.us_export_destinations_monthly
+        WHERE destination_type = 'country' AND m49 IS NULL
+        ORDER BY 1)
+
+    -- us_inventory_monthly ------------------------------------------------------
+
+    UNION ALL SELECT 'us_inventory_monthly: inventory account identities hold', ARRAY(
+        SELECT report_month || ' ' || product_form FROM inventory
+        WHERE gross <> COALESCE(carryover, 0) + COALESCE(crop_receipts, 0)
+           OR adjusted <> gross + COALESCE(adjustments, 0)
+           OR shipped <> domestic + export
+           OR marketable <> adjusted - shipped
+        ORDER BY 1)
+
+    UNION ALL SELECT 'us_inventory_monthly: shipments equal ytd rows in us_shipments_monthly', ARRAY(
+        SELECT i.report_month || ' ' || i.product_form || ' ' || s.flow
+        FROM inventory AS i
+        JOIN serving.us_shipments_monthly AS s USING (report_month, product_form)
+        WHERE s.period_type = 'ytd'
+          AND s.quantity_lb IS DISTINCT FROM CASE s.flow WHEN 'export' THEN i.export ELSE i.domestic END
         ORDER BY 1)
 )
 SELECT

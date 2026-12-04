@@ -23,6 +23,20 @@ LOG_FIELDS = (
     "difference_lb", "source_file",
 )
 
+# Inventory cells ACP printed wrong: (report_month, inventory_item, product_form) -> (printed, corrected).
+# 2025-09: the page 1 inventory table prints kernel domestic shipments as 7,813,020 lb, but the
+# shipment tables on pages 1 and 2 print 9,058,520, and the 2025-10 report's YTD minus October
+# also gives 9,058,520. The shipment figure is used, and the totals derived from it follow:
+# total_shipments = domestic + export, estimated_marketable_inventory = adjusted - total_shipments.
+INVENTORY_CORRECTIONS = {
+    ("2025-09", "domestic_shipments", "kernels"): (7813020, 9058520),
+    ("2025-09", "total_shipments", "kernels"): (10182698, 11428198),
+    ("2025-09", "estimated_marketable_inventory", "kernels"): (18509041, 17263541),
+    ("2025-09", "domestic_shipments", "total"): (19771464, 21016964),
+    ("2025-09", "total_shipments", "total"): (61836631, 63082131),
+    ("2025-09", "estimated_marketable_inventory", "total"): (1196668886, 1195423386),
+}
+
 NUMBER = re.compile(r"(?:-?[0-9]+|-?[0-9]{1,3}(?:,[0-9]{3})+|\((?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)\))")
 DETAIL_TYPES = ("country", "other_region")
 
@@ -153,7 +167,13 @@ def build_clean(manifest, raw_inventory, raw_shipments, raw_destinations):
         for form, value in raw["cells"].items():
             if value is None:
                 continue  # Sparse inventory adjustments are not assumed to be zero.
-            inventory.append({"report_month": report_month, "as_of_date": as_of_date, "crop_year": crop_year, "inventory_item": raw["item"], "product_form": form, "quantity_lb": number(value), "source_file": source_file, "source_page": raw["source_page"]})
+            quantity = number(value)
+            correction = INVENTORY_CORRECTIONS.get((report_month, raw["item"], form))
+            if correction:
+                printed, quantity = correction
+                if number(value) != printed:
+                    raise ValueError(f"Correction expects {printed} for {raw['item']} {form}, raw has {value}")
+            inventory.append({"report_month": report_month, "as_of_date": as_of_date, "crop_year": crop_year, "inventory_item": raw["item"], "product_form": form, "quantity_lb": quantity, "source_file": source_file, "source_page": raw["source_page"]})
 
     shipments = []
     for raw in raw_shipments:
@@ -342,6 +362,17 @@ def run_clean(month, log_path, csv_dir=None):
                 **finding("inferred_zero_weights", inferred, "value_status=inferred_zero",
                           "Filled destination weights after available totals reconciled.",
                           table="export_destinations"),
+                "phase": phase, "status": "applied",
+            })
+        corrections = [(key, values) for key, values in INVENTORY_CORRECTIONS.items() if key[0] == month]
+        if corrections:
+            (_, item, form), (printed, corrected) = corrections[0]
+            findings.append({
+                **finding("inventory_corrections", len(corrections),
+                          f"{item} {form}: printed {printed}, corrected {corrected}",
+                          "Replaced inventory cells that contradict the report's shipment tables; "
+                          "see INVENTORY_CORRECTIONS in src/acp/clean.py.",
+                          table="inventory"),
                 "phase": phase, "status": "applied",
             })
 
