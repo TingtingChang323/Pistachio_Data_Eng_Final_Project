@@ -219,6 +219,82 @@ checks (check_name, failures) AS (
         WHERE s.period_type = 'ytd'
           AND s.quantity_lb IS DISTINCT FROM CASE s.flow WHEN 'export' THEN i.export ELSE i.domestic END
         ORDER BY 1)
+
+    -- world_supply_year ---------------------------------------------------------
+
+    UNION ALL SELECT 'world_supply_year: totals equal the sum of supply_balance', ARRAY(
+        SELECT w.market_year FROM serving.world_supply_year AS w
+        JOIN (SELECT market_year, sum(production_mt) AS production_mt,
+                     sum(ending_stocks_mt) AS ending_stocks_mt,
+                     sum(domestic_consumption_mt) AS domestic_consumption_mt
+              FROM serving.supply_balance GROUP BY market_year) AS s USING (market_year)
+        WHERE w.production_mt IS DISTINCT FROM s.production_mt
+           OR w.ending_stocks_mt IS DISTINCT FROM s.ending_stocks_mt
+           OR w.domestic_consumption_mt IS DISTINCT FROM s.domestic_consumption_mt
+        ORDER BY 1)
+
+    UNION ALL SELECT 'world_supply_year: every market year in supply_balance is present', ARRAY(
+        SELECT DISTINCT market_year FROM serving.supply_balance
+        EXCEPT SELECT market_year FROM serving.world_supply_year
+        ORDER BY 1)
+
+    UNION ALL SELECT 'world_supply_year: producer split adds up to production', ARRAY(
+        SELECT market_year FROM serving.world_supply_year
+        WHERE us_production_mt + iran_production_mt + turkiye_production_mt + other_production_mt
+              IS DISTINCT FROM production_mt
+        ORDER BY 1)
+
+    -- importer_year -------------------------------------------------------------
+
+    UNION ALL SELECT 'importer_year: imports add up to exporter_year exports', ARRAY(
+        SELECT e.year::text
+        FROM (SELECT year, sum(export_mt) AS mt FROM serving.exporter_year GROUP BY year) AS e
+        FULL JOIN (SELECT year, sum(import_mt) AS mt FROM serving.importer_year GROUP BY year) AS i
+          USING (year)
+        WHERE abs(COALESCE(e.mt, 0) - COALESCE(i.mt, 0)) > 0.001
+        ORDER BY 1)
+
+    UNION ALL SELECT 'importer_year: shares add up to 1 each year', ARRAY(
+        SELECT year::text FROM serving.importer_year
+        GROUP BY year
+        HAVING sum(import_mt) > 0 AND abs(sum(share_of_world_imports) - 1) > 1e-9
+        ORDER BY 1)
+
+    -- world_trade_year ----------------------------------------------------------
+
+    UNION ALL SELECT 'world_trade_year: volumes equal exporter_year totals', ARRAY(
+        SELECT w.year::text FROM serving.world_trade_year AS w
+        JOIN (SELECT year, sum(export_mt) AS mt,
+                     sum(export_mt) FILTER (WHERE role = 'producer') AS producer_mt
+              FROM serving.exporter_year GROUP BY year) AS e USING (year)
+        WHERE w.world_export_mt IS DISTINCT FROM e.mt
+           OR w.producer_export_mt IS DISTINCT FROM e.producer_mt
+        ORDER BY 1)
+
+    UNION ALL SELECT 'world_trade_year: HHI and shares are in range', ARRAY(
+        SELECT year::text FROM serving.world_trade_year
+        WHERE producer_hhi NOT BETWEEN 0 AND 10000
+           OR importer_hhi NOT BETWEEN 0 AND 10000
+           OR reexport_share NOT BETWEEN 0 AND 1
+           OR priced_export_share NOT BETWEEN 0 AND 1
+        ORDER BY 1)
+
+    -- price_model_features ------------------------------------------------------
+
+    UNION ALL SELECT 'price_model_features: target is the next row''s baseline price', ARRAY(
+        SELECT a.country_name || ' ' || a.feature_year
+        FROM serving.price_model_features AS a
+        JOIN serving.price_model_features AS b
+          ON b.m49 = a.m49 AND b.feature_year = a.feature_year + 1
+        WHERE a.target_price_usd_per_kg IS DISTINCT FROM b.producer_price_usd_per_kg
+        ORDER BY 1)
+
+    UNION ALL SELECT 'price_model_features: training rows have a target and every feature', ARRAY(
+        SELECT country_name || ' ' || feature_year FROM serving.price_model_features
+        WHERE is_training_row
+          AND (target_price_usd_per_kg IS NULL OR producer_price_usd_per_kg IS NULL
+               OR production_mt IS NULL OR ending_stocks_mt IS NULL OR export_mt IS NULL)
+        ORDER BY 1)
 )
 SELECT
     check_name,
