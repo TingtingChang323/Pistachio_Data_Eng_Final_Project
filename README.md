@@ -186,6 +186,7 @@ psql -X -v ON_ERROR_STOP=1 -f sql/quality_checks/serving_checks.sql     # every 
 | `serving.importer_year` | Importer × calendar year: imports, share, rank, suppliers (Q2) | trade_flows |
 | `serving.world_trade_year` | Calendar year: trade volume, unit values, concentration, producer prices (Q2, Q3) | exporter_year, importer_year |
 | `serving.price_model_features` | Producer × feature year: supply, stocks, exports in t; producer price in t + 1 (Q4) | supply_balance, exporter_year, FAO prices |
+| `serving.market_events` | Outside event (weather, trade policy, consumer trend) × year, with its source (Q1-Q3) | `data/external/market_events.csv` |
 
 ## Explore the Data (Web App)
 
@@ -196,6 +197,7 @@ each layer's tables, sample rows, quality findings, and the live checks.
 ```bash
 conda activate pistachio
 streamlit run app/streamlit_app.py        # opens http://localhost:8501
+python -m unittest discover tests         # analysis rules, no database needed
 ```
 
 - **Connection** Set the same `PG*` variables as for the pipeline; `team` is enough.
@@ -239,6 +241,7 @@ Pistachio_Data_Eng_Final_Project/
 │   ├── streamlit_app.py     # entry point: navigation and sidebar
 │   ├── db.py                # cached reads, serving-table check, live data checks
 │   ├── charts.py            # Altair chart helpers and colors
+│   ├── components.py        # page sections shared by the Q1-Q4 views
 │   └── views/               # overview, q1-q4 pages, reports, data explorer
 ├── src/
 │   ├── common/          # Shared by every dataset
@@ -260,10 +263,15 @@ Pistachio_Data_Eng_Final_Project/
 │   │   └── build.py         # rebuild the serving tables from sql/serving/
 │   └── analysis/        # Q1-Q4 results from the serving tables (pandas, no Streamlit)
 │       ├── loaders.py       # the only module that reads the database
+│       ├── summary.py       # Summary (headline, findings, limitations, sources) and formatters
 │       ├── q1_supply.py … q4_prediction.py
 │       └── report.py        # downloadable Markdown / HTML report
+├── tests/
+│   └── test_analysis.py # rules behind the Q1-Q4 answers (unittest)
 └── data/
     ├── raw/             # Not in git: source files are in S3 (see raw/README.md)
+    ├── external/
+    │   └── market_events.csv  # outside events with sources, loaded into serving.market_events
     ├── extract/
     │   ├── acp/
     │   ├── usda_psd/2026-11-22/manifest.json
