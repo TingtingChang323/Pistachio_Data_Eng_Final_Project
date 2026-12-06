@@ -1,0 +1,54 @@
+{
+  "retrieved_on": "2026-11-22",
+  "source_url": "https://apps.fas.usda.gov/PSDOnline/app/index.html#/app/advQuery",
+  "source_file": "psd.xls",
+  "source_format": "html",
+  "source_size_bytes": 144316,
+  "source_sha256": "a309bc40a048408d20955f80c283cc0b29d4886a7400170de0643b37f040f87e",
+  "query": {
+    "column": "Year",
+    "include_codes": true
+  },
+  "columns": [
+    "Cm_Code",
+    "Commodity",
+    "Attribute_Id",
+    "Attribute",
+    "Cn_Code",
+    "Country",
+    "2013/2014",
+    "2014/2015",
+    "2015/2016",
+    "2016/2017",
+    "2017/2018",
+    "2018/2019",
+    "2019/2020",
+    "2020/2021",
+    "2021/2022",
+    "2022/2023",
+    "2023/2024",
+    "2024/2025",
+    "2025/2026",
+    "Unit Description"
+  ],
+  "commodities": [
+    "Pistachios, Inshell Basis"
+  ],
+  "market_years": [
+    "2013/2014",
+    "2014/2015",
+    "2015/2016",
+    "2016/2017",
+    "2017/2018",
+    "2018/2019",
+    "2019/2020",
+    "2020/2021",
+    "2021/2022",
+    "2022/2023",
+    "2023/2024",
+    "2024/2025",
+    "2025/2026"
+  ],
+  "source_row_count": 224,
+  "s3_uri": "s3://pistachio-project/raw/usda_psd/2026-11-22/psd.xls"
+}

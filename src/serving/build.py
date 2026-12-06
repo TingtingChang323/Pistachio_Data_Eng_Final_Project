@@ -6,7 +6,7 @@ a failing file leaves its previous table in place and stops the build.
 
     python -m src.serving.build                     # every table
     python -m src.serving.build supply_balance      # one or more tables
-    psql -X -v ON_ERROR_STOP=1 -f sql/serving/checks.sql
+    psql -X -v ON_ERROR_STOP=1 -f sql/quality_checks/serving_checks.sql
 """
 
 import argparse

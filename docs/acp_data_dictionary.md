@@ -27,7 +27,7 @@ The three CSVs use long format. `quantity_lb` is a signed integer in pounds. `pr
 
 `data/quality/acp/quality_log.csv` is the single ACP quality log. It records observed issues, actions, and a reconciliation summary. A rerun replaces that month’s entries. Critical failures stop publication. `manifest.json` records `retrieved_at` as the PDF file's modification time.
 
-`sql/acp_checks.sql` compares reports with each other: each month's YTD must equal the previous month's YTD plus its monthly shipments, a September carryover must equal the previous August's estimated marketable inventory, and the prior-crop-year figures printed in a report must equal those published twelve months earlier (a difference means ACP revised them). All three pass for September 2025 to October 2026. Raw table rows are keyed by report month and source row number, with the original cell text and nulls in a JSONB payload. The raw shipment table also retains comparative crop years. CSVs are optional exports of the validated clean tables.
+`sql/quality_checks/acp_checks.sql` compares reports with each other: each month's YTD must equal the previous month's YTD plus its monthly shipments, a September carryover must equal the previous August's estimated marketable inventory, and the prior-crop-year figures printed in a report must equal those published twelve months earlier (a difference means ACP revised them). All three pass for September 2025 to October 2026. Raw table rows are keyed by report month and source row number, with the original cell text and nulls in a JSONB payload. The raw shipment table also retains comparative crop years. CSVs are optional exports of the validated clean tables.
 
 ## Source corrections
 

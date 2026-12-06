@@ -1,0 +1,243 @@
+report_month,phase,table,check_name,status,observed_count,example,severity,decision,calculated_lb,reported_lb,difference_lb,source_file
+2026-09,pre_clean,inventory,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_09.pdf
+2026-09,pre_clean,inventory,blank_weights,observed,7,"page 1, crop_receipts, kernels: None",recoverable,Keep the source null and omit the unstated weight from clean.,,,,2026_09.pdf
+2026-09,pre_clean,inventory,invalid_weights,pass,0,,critical,No issue found.,,,,2026_09.pdf
+2026-09,pre_clean,inventory,invalid_dates,pass,0,,critical,No issue found.,,,,2026_09.pdf
+2026-09,pre_clean,inventory,formatted_weights,observed,48,"page 1, carryover, total: '167,463,696'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_09.pdf
+2026-09,pre_clean,shipments,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_09.pdf
+2026-09,pre_clean,shipments,blank_weights,pass,0,,critical,No issue found.,,,,2026_09.pdf
+2026-09,pre_clean,shipments,invalid_weights,pass,0,,critical,No issue found.,,,,2026_09.pdf
+2026-09,pre_clean,shipments,formatted_weights,observed,120,"page 1, domestic monthly, total: '19,312,554'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_09.pdf
+2026-09,pre_clean,export_destinations,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_09.pdf
+2026-09,pre_clean,export_destinations,blank_weights,observed,193,"page 3, Costa Rica, kernels: None",recoverable,Fill with inferred zero only after published totals reconcile.,,,,2026_09.pdf
+2026-09,pre_clean,export_destinations,invalid_weights,pass,0,,critical,No issue found.,,,,2026_09.pdf
+2026-09,pre_clean,export_destinations,formatted_weights,observed,193,"page 3, Canada, open_inshell: '1,478,803'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_09.pdf
+2026-09,pre_clean,shipments,shipment_rows,pass,0,,critical,No issue found.,,,,2026_09.pdf
+2026-09,pre_clean,export_destinations,destination_row_and_region_totals,pass,0,,critical,No issue found.,,,,2026_09.pdf
+2026-09,clean,export_destinations,inferred_zero_weights,applied,193,value_status=inferred_zero,recoverable,Filled destination weights after available totals reconciled.,,,,2026_09.pdf
+2026-09,post_clean,,published_totals,pass,59,,,All reconciliation checks passed.,,,,2026_09.pdf
+2026-10,pre_clean,inventory,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_10.pdf
+2026-10,pre_clean,inventory,blank_weights,observed,7,"page 1, crop_receipts, kernels: None",recoverable,Keep the source null and omit the unstated weight from clean.,,,,2026_10.pdf
+2026-10,pre_clean,inventory,invalid_weights,pass,0,,critical,No issue found.,,,,2026_10.pdf
+2026-10,pre_clean,inventory,invalid_dates,pass,0,,critical,No issue found.,,,,2026_10.pdf
+2026-10,pre_clean,inventory,formatted_weights,observed,48,"page 1, carryover, total: '167,463,696'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_10.pdf
+2026-10,pre_clean,shipments,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_10.pdf
+2026-10,pre_clean,shipments,blank_weights,pass,0,,critical,No issue found.,,,,2026_10.pdf
+2026-10,pre_clean,shipments,invalid_weights,pass,0,,critical,No issue found.,,,,2026_10.pdf
+2026-10,pre_clean,shipments,formatted_weights,observed,120,"page 1, domestic monthly, total: '15,620,253'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_10.pdf
+2026-10,pre_clean,export_destinations,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_10.pdf
+2026-10,pre_clean,export_destinations,blank_weights,observed,244,"page 3, Canada, closed_shell: None",recoverable,Fill with inferred zero only after published totals reconcile.,,,,2026_10.pdf
+2026-10,pre_clean,export_destinations,invalid_weights,pass,0,,critical,No issue found.,,,,2026_10.pdf
+2026-10,pre_clean,export_destinations,formatted_weights,observed,147,"page 3, Canada, open_inshell: '1,103,324'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_10.pdf
+2026-10,pre_clean,shipments,shipment_rows,pass,0,,critical,No issue found.,,,,2026_10.pdf
+2026-10,pre_clean,export_destinations,destination_row_and_region_totals,pass,0,,critical,No issue found.,,,,2026_10.pdf
+2026-10,clean,export_destinations,inferred_zero_weights,applied,244,value_status=inferred_zero,recoverable,Filled destination weights after available totals reconciled.,,,,2026_10.pdf
+2026-10,post_clean,,published_totals,pass,54,,,All reconciliation checks passed.,,,,2026_10.pdf
+2025-10,pre_clean,inventory,duplicate_observations,pass,0,,critical,No issue found.,,,,2025_10.pdf
+2025-10,pre_clean,inventory,blank_weights,observed,7,"page 1, crop_receipts, kernels: None",recoverable,Keep the source null and omit the unstated weight from clean.,,,,2025_10.pdf
+2025-10,pre_clean,inventory,invalid_weights,pass,0,,critical,No issue found.,,,,2025_10.pdf
+2025-10,pre_clean,inventory,invalid_dates,pass,0,,critical,No issue found.,,,,2025_10.pdf
+2025-10,pre_clean,inventory,formatted_weights,observed,48,"page 1, carryover, total: '114,580,478'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2025_10.pdf
+2025-10,pre_clean,shipments,duplicate_observations,pass,0,,critical,No issue found.,,,,2025_10.pdf
+2025-10,pre_clean,shipments,blank_weights,pass,0,,critical,No issue found.,,,,2025_10.pdf
+2025-10,pre_clean,shipments,invalid_weights,pass,0,,critical,No issue found.,,,,2025_10.pdf
+2025-10,pre_clean,shipments,formatted_weights,observed,120,"page 1, domestic monthly, total: '23,182,804'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2025_10.pdf
+2025-10,pre_clean,export_destinations,duplicate_observations,pass,0,,critical,No issue found.,,,,2025_10.pdf
+2025-10,pre_clean,export_destinations,blank_weights,observed,178,"page 3, Canada, closed_shell: None",recoverable,Fill with inferred zero only after published totals reconcile.,,,,2025_10.pdf
+2025-10,pre_clean,export_destinations,invalid_weights,pass,0,,critical,No issue found.,,,,2025_10.pdf
+2025-10,pre_clean,export_destinations,formatted_weights,observed,202,"page 3, Canada, open_inshell: '1,589,512'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2025_10.pdf
+2025-10,pre_clean,shipments,shipment_rows,pass,0,,critical,No issue found.,,,,2025_10.pdf
+2025-10,pre_clean,export_destinations,destination_row_and_region_totals,pass,0,,critical,No issue found.,,,,2025_10.pdf
+2025-10,clean,export_destinations,inferred_zero_weights,applied,178,value_status=inferred_zero,recoverable,Filled destination weights after available totals reconciled.,,,,2025_10.pdf
+2025-10,post_clean,,published_totals,pass,57,,,All reconciliation checks passed.,,,,2025_10.pdf
+2025-11,pre_clean,inventory,duplicate_observations,pass,0,,critical,No issue found.,,,,2025_11.pdf
+2025-11,pre_clean,inventory,blank_weights,observed,7,"page 1, crop_receipts, kernels: None",recoverable,Keep the source null and omit the unstated weight from clean.,,,,2025_11.pdf
+2025-11,pre_clean,inventory,invalid_weights,pass,0,,critical,No issue found.,,,,2025_11.pdf
+2025-11,pre_clean,inventory,invalid_dates,pass,0,,critical,No issue found.,,,,2025_11.pdf
+2025-11,pre_clean,inventory,formatted_weights,observed,48,"page 1, carryover, total: '114,580,478'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2025_11.pdf
+2025-11,pre_clean,shipments,duplicate_observations,pass,0,,critical,No issue found.,,,,2025_11.pdf
+2025-11,pre_clean,shipments,blank_weights,pass,0,,critical,No issue found.,,,,2025_11.pdf
+2025-11,pre_clean,shipments,invalid_weights,pass,0,,critical,No issue found.,,,,2025_11.pdf
+2025-11,pre_clean,shipments,formatted_weights,observed,118,"page 1, domestic monthly, total: '19,595,139'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2025_11.pdf
+2025-11,pre_clean,shipments,reported_zeros,observed,2,"page 1, domestic monthly, closed_shell: '0'",recoverable,Preserve source-reported zeros.,,,,2025_11.pdf
+2025-11,pre_clean,export_destinations,duplicate_observations,pass,0,,critical,No issue found.,,,,2025_11.pdf
+2025-11,pre_clean,export_destinations,blank_weights,observed,164,"page 3, Canada, closed_shell: None",recoverable,Fill with inferred zero only after published totals reconcile.,,,,2025_11.pdf
+2025-11,pre_clean,export_destinations,invalid_weights,pass,0,,critical,No issue found.,,,,2025_11.pdf
+2025-11,pre_clean,export_destinations,formatted_weights,observed,216,"page 3, Canada, open_inshell: '1,571,541'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2025_11.pdf
+2025-11,pre_clean,shipments,shipment_rows,pass,0,,critical,No issue found.,,,,2025_11.pdf
+2025-11,pre_clean,export_destinations,destination_row_and_region_totals,pass,0,,critical,No issue found.,,,,2025_11.pdf
+2025-11,clean,export_destinations,inferred_zero_weights,applied,164,value_status=inferred_zero,recoverable,Filled destination weights after available totals reconciled.,,,,2025_11.pdf
+2025-11,post_clean,,published_totals,pass,59,,,All reconciliation checks passed.,,,,2025_11.pdf
+2025-12,pre_clean,inventory,duplicate_observations,pass,0,,critical,No issue found.,,,,2025_12.pdf
+2025-12,pre_clean,inventory,blank_weights,observed,7,"page 1, crop_receipts, kernels: None",recoverable,Keep the source null and omit the unstated weight from clean.,,,,2025_12.pdf
+2025-12,pre_clean,inventory,invalid_weights,pass,0,,critical,No issue found.,,,,2025_12.pdf
+2025-12,pre_clean,inventory,invalid_dates,pass,0,,critical,No issue found.,,,,2025_12.pdf
+2025-12,pre_clean,inventory,formatted_weights,observed,48,"page 1, carryover, total: '114,580,478'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2025_12.pdf
+2025-12,pre_clean,shipments,duplicate_observations,pass,0,,critical,No issue found.,,,,2025_12.pdf
+2025-12,pre_clean,shipments,blank_weights,pass,0,,critical,No issue found.,,,,2025_12.pdf
+2025-12,pre_clean,shipments,invalid_weights,pass,0,,critical,No issue found.,,,,2025_12.pdf
+2025-12,pre_clean,shipments,formatted_weights,observed,118,"page 1, domestic monthly, total: '22,001,478'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2025_12.pdf
+2025-12,pre_clean,shipments,reported_zeros,observed,2,"page 1, domestic monthly, closed_shell: '0'",recoverable,Preserve source-reported zeros.,,,,2025_12.pdf
+2025-12,pre_clean,export_destinations,duplicate_observations,pass,0,,critical,No issue found.,,,,2025_12.pdf
+2025-12,pre_clean,export_destinations,blank_weights,observed,155,"page 3, Canada, closed_shell: None",recoverable,Fill with inferred zero only after published totals reconcile.,,,,2025_12.pdf
+2025-12,pre_clean,export_destinations,invalid_weights,pass,0,,critical,No issue found.,,,,2025_12.pdf
+2025-12,pre_clean,export_destinations,formatted_weights,observed,223,"page 3, Canada, open_inshell: '1,972,896'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2025_12.pdf
+2025-12,pre_clean,shipments,shipment_rows,pass,0,,critical,No issue found.,,,,2025_12.pdf
+2025-12,pre_clean,export_destinations,destination_row_and_region_totals,pass,0,,critical,No issue found.,,,,2025_12.pdf
+2025-12,clean,export_destinations,inferred_zero_weights,applied,155,value_status=inferred_zero,recoverable,Filled destination weights after available totals reconciled.,,,,2025_12.pdf
+2025-12,post_clean,,published_totals,pass,59,,,All reconciliation checks passed.,,,,2025_12.pdf
+2026-01,pre_clean,inventory,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_01.pdf
+2026-01,pre_clean,inventory,blank_weights,observed,7,"page 1, crop_receipts, kernels: None",recoverable,Keep the source null and omit the unstated weight from clean.,,,,2026_01.pdf
+2026-01,pre_clean,inventory,invalid_weights,pass,0,,critical,No issue found.,,,,2026_01.pdf
+2026-01,pre_clean,inventory,invalid_dates,pass,0,,critical,No issue found.,,,,2026_01.pdf
+2026-01,pre_clean,inventory,formatted_weights,observed,48,"page 1, carryover, total: '114,580,478'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_01.pdf
+2026-01,pre_clean,shipments,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_01.pdf
+2026-01,pre_clean,shipments,blank_weights,pass,0,,critical,No issue found.,,,,2026_01.pdf
+2026-01,pre_clean,shipments,invalid_weights,pass,0,,critical,No issue found.,,,,2026_01.pdf
+2026-01,pre_clean,shipments,formatted_weights,observed,120,"page 1, domestic monthly, total: '21,616,853'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_01.pdf
+2026-01,pre_clean,export_destinations,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_01.pdf
+2026-01,pre_clean,export_destinations,blank_weights,observed,175,"page 3, Canada, closed_shell: None",recoverable,Fill with inferred zero only after published totals reconcile.,,,,2026_01.pdf
+2026-01,pre_clean,export_destinations,invalid_weights,pass,0,,critical,No issue found.,,,,2026_01.pdf
+2026-01,pre_clean,export_destinations,formatted_weights,observed,202,"page 3, Canada, open_inshell: '1,392,145'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_01.pdf
+2026-01,pre_clean,shipments,shipment_rows,pass,0,,critical,No issue found.,,,,2026_01.pdf
+2026-01,pre_clean,export_destinations,destination_row_and_region_totals,pass,0,,critical,No issue found.,,,,2026_01.pdf
+2026-01,clean,export_destinations,inferred_zero_weights,applied,175,value_status=inferred_zero,recoverable,Filled destination weights after available totals reconciled.,,,,2026_01.pdf
+2026-01,post_clean,,published_totals,pass,60,,,All reconciliation checks passed.,,,,2026_01.pdf
+2026-02,pre_clean,inventory,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_02.pdf
+2026-02,pre_clean,inventory,blank_weights,observed,7,"page 1, crop_receipts, kernels: None",recoverable,Keep the source null and omit the unstated weight from clean.,,,,2026_02.pdf
+2026-02,pre_clean,inventory,invalid_weights,pass,0,,critical,No issue found.,,,,2026_02.pdf
+2026-02,pre_clean,inventory,invalid_dates,pass,0,,critical,No issue found.,,,,2026_02.pdf
+2026-02,pre_clean,inventory,formatted_weights,observed,48,"page 1, carryover, total: '114,580,478'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_02.pdf
+2026-02,pre_clean,shipments,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_02.pdf
+2026-02,pre_clean,shipments,blank_weights,pass,0,,critical,No issue found.,,,,2026_02.pdf
+2026-02,pre_clean,shipments,invalid_weights,pass,0,,critical,No issue found.,,,,2026_02.pdf
+2026-02,pre_clean,shipments,formatted_weights,observed,120,"page 1, domestic monthly, total: '17,637,829'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_02.pdf
+2026-02,pre_clean,export_destinations,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_02.pdf
+2026-02,pre_clean,export_destinations,blank_weights,observed,171,"page 3, Canada, closed_shell: None",recoverable,Fill with inferred zero only after published totals reconcile.,,,,2026_02.pdf
+2026-02,pre_clean,export_destinations,invalid_weights,pass,0,,critical,No issue found.,,,,2026_02.pdf
+2026-02,pre_clean,export_destinations,formatted_weights,observed,209,"page 3, Canada, open_inshell: '1,080,511'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_02.pdf
+2026-02,pre_clean,shipments,shipment_rows,pass,0,,critical,No issue found.,,,,2026_02.pdf
+2026-02,pre_clean,export_destinations,destination_row_and_region_totals,pass,0,,critical,No issue found.,,,,2026_02.pdf
+2026-02,clean,export_destinations,inferred_zero_weights,applied,171,value_status=inferred_zero,recoverable,Filled destination weights after available totals reconciled.,,,,2026_02.pdf
+2026-02,post_clean,,published_totals,pass,59,,,All reconciliation checks passed.,,,,2026_02.pdf
+2026-03,pre_clean,inventory,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_03.pdf
+2026-03,pre_clean,inventory,blank_weights,observed,7,"page 1, crop_receipts, kernels: None",recoverable,Keep the source null and omit the unstated weight from clean.,,,,2026_03.pdf
+2026-03,pre_clean,inventory,invalid_weights,pass,0,,critical,No issue found.,,,,2026_03.pdf
+2026-03,pre_clean,inventory,invalid_dates,pass,0,,critical,No issue found.,,,,2026_03.pdf
+2026-03,pre_clean,inventory,formatted_weights,observed,48,"page 1, carryover, total: '114,580,478'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_03.pdf
+2026-03,pre_clean,shipments,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_03.pdf
+2026-03,pre_clean,shipments,blank_weights,pass,0,,critical,No issue found.,,,,2026_03.pdf
+2026-03,pre_clean,shipments,invalid_weights,pass,0,,critical,No issue found.,,,,2026_03.pdf
+2026-03,pre_clean,shipments,formatted_weights,observed,120,"page 1, domestic monthly, total: '20,943,001'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_03.pdf
+2026-03,pre_clean,export_destinations,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_03.pdf
+2026-03,pre_clean,export_destinations,blank_weights,observed,159,"page 3, Canada, closed_shell: None",recoverable,Fill with inferred zero only after published totals reconcile.,,,,2026_03.pdf
+2026-03,pre_clean,export_destinations,invalid_weights,pass,0,,critical,No issue found.,,,,2026_03.pdf
+2026-03,pre_clean,export_destinations,formatted_weights,observed,212,"page 3, Canada, open_inshell: '1,026,377'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_03.pdf
+2026-03,pre_clean,shipments,shipment_rows,pass,0,,critical,No issue found.,,,,2026_03.pdf
+2026-03,pre_clean,export_destinations,destination_row_and_region_totals,pass,0,,critical,No issue found.,,,,2026_03.pdf
+2026-03,clean,export_destinations,inferred_zero_weights,applied,159,value_status=inferred_zero,recoverable,Filled destination weights after available totals reconciled.,,,,2026_03.pdf
+2026-03,post_clean,,published_totals,pass,59,,,All reconciliation checks passed.,,,,2026_03.pdf
+2026-04,pre_clean,inventory,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_04.pdf
+2026-04,pre_clean,inventory,blank_weights,observed,7,"page 1, crop_receipts, kernels: None",recoverable,Keep the source null and omit the unstated weight from clean.,,,,2026_04.pdf
+2026-04,pre_clean,inventory,invalid_weights,pass,0,,critical,No issue found.,,,,2026_04.pdf
+2026-04,pre_clean,inventory,invalid_dates,pass,0,,critical,No issue found.,,,,2026_04.pdf
+2026-04,pre_clean,inventory,formatted_weights,observed,48,"page 1, carryover, total: '114,580,478'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_04.pdf
+2026-04,pre_clean,shipments,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_04.pdf
+2026-04,pre_clean,shipments,blank_weights,pass,0,,critical,No issue found.,,,,2026_04.pdf
+2026-04,pre_clean,shipments,invalid_weights,pass,0,,critical,No issue found.,,,,2026_04.pdf
+2026-04,pre_clean,shipments,formatted_weights,observed,120,"page 1, domestic monthly, total: '20,068,743'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_04.pdf
+2026-04,pre_clean,export_destinations,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_04.pdf
+2026-04,pre_clean,export_destinations,blank_weights,observed,187,"page 3, Canada, closed_shell: None",recoverable,Fill with inferred zero only after published totals reconcile.,,,,2026_04.pdf
+2026-04,pre_clean,export_destinations,invalid_weights,pass,0,,critical,No issue found.,,,,2026_04.pdf
+2026-04,pre_clean,export_destinations,formatted_weights,observed,191,"page 3, Canada, open_inshell: '1,283,964'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_04.pdf
+2026-04,pre_clean,shipments,shipment_rows,pass,0,,critical,No issue found.,,,,2026_04.pdf
+2026-04,pre_clean,export_destinations,destination_row_and_region_totals,pass,0,,critical,No issue found.,,,,2026_04.pdf
+2026-04,clean,export_destinations,inferred_zero_weights,applied,187,value_status=inferred_zero,recoverable,Filled destination weights after available totals reconciled.,,,,2026_04.pdf
+2026-04,post_clean,,published_totals,pass,56,,,All reconciliation checks passed.,,,,2026_04.pdf
+2026-05,pre_clean,inventory,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_05.pdf
+2026-05,pre_clean,inventory,blank_weights,observed,7,"page 1, crop_receipts, kernels: None",recoverable,Keep the source null and omit the unstated weight from clean.,,,,2026_05.pdf
+2026-05,pre_clean,inventory,invalid_weights,pass,0,,critical,No issue found.,,,,2026_05.pdf
+2026-05,pre_clean,inventory,invalid_dates,pass,0,,critical,No issue found.,,,,2026_05.pdf
+2026-05,pre_clean,inventory,formatted_weights,observed,48,"page 1, carryover, total: '114,580,478'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_05.pdf
+2026-05,pre_clean,shipments,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_05.pdf
+2026-05,pre_clean,shipments,blank_weights,pass,0,,critical,No issue found.,,,,2026_05.pdf
+2026-05,pre_clean,shipments,invalid_weights,pass,0,,critical,No issue found.,,,,2026_05.pdf
+2026-05,pre_clean,shipments,formatted_weights,observed,120,"page 1, domestic monthly, total: '18,507,735'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_05.pdf
+2026-05,pre_clean,export_destinations,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_05.pdf
+2026-05,pre_clean,export_destinations,blank_weights,observed,176,"page 3, Canada, closed_shell: None",recoverable,Fill with inferred zero only after published totals reconcile.,,,,2026_05.pdf
+2026-05,pre_clean,export_destinations,invalid_weights,pass,0,,critical,No issue found.,,,,2026_05.pdf
+2026-05,pre_clean,export_destinations,formatted_weights,observed,205,"page 3, Canada, open_inshell: '1,292,726'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_05.pdf
+2026-05,pre_clean,shipments,shipment_rows,pass,0,,critical,No issue found.,,,,2026_05.pdf
+2026-05,pre_clean,export_destinations,destination_row_and_region_totals,pass,0,,critical,No issue found.,,,,2026_05.pdf
+2026-05,clean,export_destinations,inferred_zero_weights,applied,176,value_status=inferred_zero,recoverable,Filled destination weights after available totals reconciled.,,,,2026_05.pdf
+2026-05,post_clean,,published_totals,pass,60,,,All reconciliation checks passed.,,,,2026_05.pdf
+2026-06,pre_clean,inventory,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_06.pdf
+2026-06,pre_clean,inventory,blank_weights,observed,7,"page 1, crop_receipts, kernels: None",recoverable,Keep the source null and omit the unstated weight from clean.,,,,2026_06.pdf
+2026-06,pre_clean,inventory,invalid_weights,pass,0,,critical,No issue found.,,,,2026_06.pdf
+2026-06,pre_clean,inventory,invalid_dates,pass,0,,critical,No issue found.,,,,2026_06.pdf
+2026-06,pre_clean,inventory,formatted_weights,observed,48,"page 1, carryover, total: '114,580,478'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_06.pdf
+2026-06,pre_clean,shipments,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_06.pdf
+2026-06,pre_clean,shipments,blank_weights,pass,0,,critical,No issue found.,,,,2026_06.pdf
+2026-06,pre_clean,shipments,invalid_weights,pass,0,,critical,No issue found.,,,,2026_06.pdf
+2026-06,pre_clean,shipments,formatted_weights,observed,120,"page 1, domestic monthly, total: '23,137,093'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_06.pdf
+2026-06,pre_clean,export_destinations,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_06.pdf
+2026-06,pre_clean,export_destinations,blank_weights,observed,159,"page 3, Costa Rica, kernels: None",recoverable,Fill with inferred zero only after published totals reconcile.,,,,2026_06.pdf
+2026-06,pre_clean,export_destinations,invalid_weights,pass,0,,critical,No issue found.,,,,2026_06.pdf
+2026-06,pre_clean,export_destinations,formatted_weights,observed,223,"page 3, Canada, open_inshell: '1,479,955'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_06.pdf
+2026-06,pre_clean,shipments,shipment_rows,pass,0,,critical,No issue found.,,,,2026_06.pdf
+2026-06,pre_clean,export_destinations,destination_row_and_region_totals,pass,0,,critical,No issue found.,,,,2026_06.pdf
+2026-06,clean,export_destinations,inferred_zero_weights,applied,159,value_status=inferred_zero,recoverable,Filled destination weights after available totals reconciled.,,,,2026_06.pdf
+2026-06,post_clean,,published_totals,pass,61,,,All reconciliation checks passed.,,,,2026_06.pdf
+2026-07,pre_clean,inventory,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_07.pdf
+2026-07,pre_clean,inventory,blank_weights,observed,7,"page 1, crop_receipts, kernels: None",recoverable,Keep the source null and omit the unstated weight from clean.,,,,2026_07.pdf
+2026-07,pre_clean,inventory,invalid_weights,pass,0,,critical,No issue found.,,,,2026_07.pdf
+2026-07,pre_clean,inventory,invalid_dates,pass,0,,critical,No issue found.,,,,2026_07.pdf
+2026-07,pre_clean,inventory,formatted_weights,observed,48,"page 1, carryover, total: '114,580,478'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_07.pdf
+2026-07,pre_clean,shipments,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_07.pdf
+2026-07,pre_clean,shipments,blank_weights,pass,0,,critical,No issue found.,,,,2026_07.pdf
+2026-07,pre_clean,shipments,invalid_weights,pass,0,,critical,No issue found.,,,,2026_07.pdf
+2026-07,pre_clean,shipments,formatted_weights,observed,119,"page 1, domestic monthly, total: '15,039,683'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_07.pdf
+2026-07,pre_clean,export_destinations,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_07.pdf
+2026-07,pre_clean,export_destinations,blank_weights,observed,178,"page 3, Canada, closed_shell: None",recoverable,Fill with inferred zero only after published totals reconcile.,,,,2026_07.pdf
+2026-07,pre_clean,export_destinations,invalid_weights,pass,0,,critical,No issue found.,,,,2026_07.pdf
+2026-07,pre_clean,export_destinations,formatted_weights,observed,205,"page 3, Canada, open_inshell: '1,298,609'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_07.pdf
+2026-07,pre_clean,shipments,shipment_rows,pass,0,,critical,No issue found.,,,,2026_07.pdf
+2026-07,pre_clean,export_destinations,destination_row_and_region_totals,pass,0,,critical,No issue found.,,,,2026_07.pdf
+2026-07,clean,export_destinations,inferred_zero_weights,applied,178,value_status=inferred_zero,recoverable,Filled destination weights after available totals reconciled.,,,,2026_07.pdf
+2026-07,post_clean,,published_totals,pass,57,,,All reconciliation checks passed.,,,,2026_07.pdf
+2026-08,pre_clean,inventory,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_08.pdf
+2026-08,pre_clean,inventory,blank_weights,observed,7,"page 1, crop_receipts, kernels: None",recoverable,Keep the source null and omit the unstated weight from clean.,,,,2026_08.pdf
+2026-08,pre_clean,inventory,invalid_weights,pass,0,,critical,No issue found.,,,,2026_08.pdf
+2026-08,pre_clean,inventory,invalid_dates,pass,0,,critical,No issue found.,,,,2026_08.pdf
+2026-08,pre_clean,inventory,formatted_weights,observed,48,"page 1, carryover, total: '114,580,478'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_08.pdf
+2026-08,pre_clean,shipments,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_08.pdf
+2026-08,pre_clean,shipments,blank_weights,pass,0,,critical,No issue found.,,,,2026_08.pdf
+2026-08,pre_clean,shipments,invalid_weights,pass,0,,critical,No issue found.,,,,2026_08.pdf
+2026-08,pre_clean,shipments,formatted_weights,observed,120,"page 1, domestic monthly, total: '15,608,313'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_08.pdf
+2026-08,pre_clean,export_destinations,duplicate_observations,pass,0,,critical,No issue found.,,,,2026_08.pdf
+2026-08,pre_clean,export_destinations,blank_weights,observed,189,"page 3, Canada, closed_shell: None",recoverable,Fill with inferred zero only after published totals reconcile.,,,,2026_08.pdf
+2026-08,pre_clean,export_destinations,invalid_weights,pass,0,,critical,No issue found.,,,,2026_08.pdf
+2026-08,pre_clean,export_destinations,formatted_weights,observed,193,"page 3, Canada, open_inshell: '1,150,974'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2026_08.pdf
+2026-08,pre_clean,shipments,shipment_rows,pass,0,,critical,No issue found.,,,,2026_08.pdf
+2026-08,pre_clean,export_destinations,destination_row_and_region_totals,pass,0,,critical,No issue found.,,,,2026_08.pdf
+2026-08,clean,export_destinations,inferred_zero_weights,applied,189,value_status=inferred_zero,recoverable,Filled destination weights after available totals reconciled.,,,,2026_08.pdf
+2026-08,post_clean,,published_totals,pass,57,,,All reconciliation checks passed.,,,,2026_08.pdf
+2025-09,pre_clean,inventory,duplicate_observations,pass,0,,critical,No issue found.,,,,2025_09.pdf
+2025-09,pre_clean,inventory,blank_weights,observed,7,"page 1, crop_receipts, kernels: None",recoverable,Keep the source null and omit the unstated weight from clean.,,,,2025_09.pdf
+2025-09,pre_clean,inventory,invalid_weights,pass,0,,critical,No issue found.,,,,2025_09.pdf
+2025-09,pre_clean,inventory,invalid_dates,pass,0,,critical,No issue found.,,,,2025_09.pdf
+2025-09,pre_clean,inventory,formatted_weights,observed,47,"page 1, carryover, total: '114,580,478'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2025_09.pdf
+2025-09,pre_clean,inventory,reported_zeros,observed,1,"page 1, shelling_adjustments, shelling_stock: '0'",recoverable,Preserve source-reported zeros.,,,,2025_09.pdf
+2025-09,pre_clean,shipments,duplicate_observations,pass,0,,critical,No issue found.,,,,2025_09.pdf
+2025-09,pre_clean,shipments,blank_weights,pass,0,,critical,No issue found.,,,,2025_09.pdf
+2025-09,pre_clean,shipments,invalid_weights,pass,0,,critical,No issue found.,,,,2025_09.pdf
+2025-09,pre_clean,shipments,formatted_weights,observed,120,"page 1, domestic monthly, total: '21,016,964'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2025_09.pdf
+2025-09,pre_clean,export_destinations,duplicate_observations,pass,0,,critical,No issue found.,,,,2025_09.pdf
+2025-09,pre_clean,export_destinations,blank_weights,observed,199,"page 3, Canada, closed_shell: None",recoverable,Fill with inferred zero only after published totals reconcile.,,,,2025_09.pdf
+2025-09,pre_clean,export_destinations,invalid_weights,pass,0,,critical,No issue found.,,,,2025_09.pdf
+2025-09,pre_clean,export_destinations,formatted_weights,observed,189,"page 3, Canada, open_inshell: '1,798,472'",recoverable,Parse signed integer pounds and preserve negative adjustments.,,,,2025_09.pdf
+2025-09,pre_clean,shipments,shipment_rows,pass,0,,critical,No issue found.,,,,2025_09.pdf
+2025-09,pre_clean,export_destinations,destination_row_and_region_totals,pass,0,,critical,No issue found.,,,,2025_09.pdf
+2025-09,clean,export_destinations,inferred_zero_weights,applied,199,value_status=inferred_zero,recoverable,Filled destination weights after available totals reconciled.,,,,2025_09.pdf
+2025-09,clean,inventory,inventory_corrections,applied,6,"domestic_shipments kernels: printed 7813020, corrected 9058520",recoverable,Replaced inventory cells that contradict the report's shipment tables; see INVENTORY_CORRECTIONS in src/acp/clean.py.,,,,2025_09.pdf
+2025-09,post_clean,,published_totals,pass,55,,,All reconciliation checks passed.,,,,2025_09.pdf

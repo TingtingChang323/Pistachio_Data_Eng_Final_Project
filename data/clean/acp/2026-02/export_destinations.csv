@@ -1,0 +1,361 @@
+report_month,observation_month,crop_year,period_type,region_raw,destination_raw,destination_type,product_form,quantity_lb,value_status,source_file,source_page
+2026-02,2026-02,2025/2026,monthly,North America,Canada,country,open_inshell,1080511,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,North America,Canada,country,closed_shell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,North America,Canada,country,shelling_stock,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,North America,Canada,country,kernels,329694,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,North America,Canada,country,total,1410205,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,North America,Mexico,country,open_inshell,1600200,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,North America,Mexico,country,closed_shell,2502,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,North America,Mexico,country,shelling_stock,14582,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,North America,Mexico,country,kernels,317,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,North America,Mexico,country,total,1617601,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Central America,Costa Rica,country,open_inshell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Central America,Costa Rica,country,closed_shell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Central America,Costa Rica,country,shelling_stock,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Central America,Costa Rica,country,kernels,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Central America,Costa Rica,country,total,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Central America,Guatemala,country,open_inshell,22000,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Central America,Guatemala,country,closed_shell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Central America,Guatemala,country,shelling_stock,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Central America,Guatemala,country,kernels,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Central America,Guatemala,country,total,22000,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Central America,Other Central America,other_region,open_inshell,2374,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Central America,Other Central America,other_region,closed_shell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Central America,Other Central America,other_region,shelling_stock,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Central America,Other Central America,other_region,kernels,437,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Central America,Other Central America,other_region,total,2811,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Argentina,country,open_inshell,191372,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Argentina,country,closed_shell,4700,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Argentina,country,shelling_stock,3688,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Argentina,country,kernels,21000,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Argentina,country,total,220760,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Brazil,country,open_inshell,13900,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Brazil,country,closed_shell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Brazil,country,shelling_stock,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Brazil,country,kernels,6048,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Brazil,country,total,19948,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Chile,country,open_inshell,149841,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Chile,country,closed_shell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Chile,country,shelling_stock,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Chile,country,kernels,10318,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Chile,country,total,160159,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Colombia,country,open_inshell,91000,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Colombia,country,closed_shell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Colombia,country,shelling_stock,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Colombia,country,kernels,25000,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Colombia,country,total,116000,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Ecuador,country,open_inshell,47989,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Ecuador,country,closed_shell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Ecuador,country,shelling_stock,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Ecuador,country,kernels,450,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Ecuador,country,total,48439,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Peru,country,open_inshell,96904,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Peru,country,closed_shell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Peru,country,shelling_stock,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Peru,country,kernels,33122,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Peru,country,total,130026,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Venezuela,country,open_inshell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Venezuela,country,closed_shell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Venezuela,country,shelling_stock,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Venezuela,country,kernels,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Venezuela,country,total,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Other South America,other_region,open_inshell,1100,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Other South America,other_region,closed_shell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Other South America,other_region,shelling_stock,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Other South America,other_region,kernels,3555,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,South America,Other South America,other_region,total,4655,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Belgium,country,open_inshell,2726884,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Belgium,country,closed_shell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Belgium,country,shelling_stock,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Belgium,country,kernels,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Belgium,country,total,2726884,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Bosnia and Herzegovina,country,open_inshell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Bosnia and Herzegovina,country,closed_shell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Bosnia and Herzegovina,country,shelling_stock,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Bosnia and Herzegovina,country,kernels,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Bosnia and Herzegovina,country,total,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Bulgaria,country,open_inshell,85034,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Bulgaria,country,closed_shell,722,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Bulgaria,country,shelling_stock,1813,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Bulgaria,country,kernels,42431,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Bulgaria,country,total,130000,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Croatia,country,open_inshell,44000,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Croatia,country,closed_shell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Croatia,country,shelling_stock,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Croatia,country,kernels,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Croatia,country,total,44000,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Cyprus,country,open_inshell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Cyprus,country,closed_shell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Cyprus,country,shelling_stock,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Cyprus,country,kernels,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Cyprus,country,total,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Czech Republic,country,open_inshell,968000,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Czech Republic,country,closed_shell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Czech Republic,country,shelling_stock,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Czech Republic,country,kernels,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Czech Republic,country,total,968000,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Denmark,country,open_inshell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Denmark,country,closed_shell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Denmark,country,shelling_stock,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Denmark,country,kernels,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Denmark,country,total,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Estonia,country,open_inshell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Estonia,country,closed_shell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Estonia,country,shelling_stock,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Estonia,country,kernels,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Estonia,country,total,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,France,country,open_inshell,1413045,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,France,country,closed_shell,1258,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,France,country,shelling_stock,8210,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,France,country,kernels,28456,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,France,country,total,1450969,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Georgia,country,open_inshell,1010981,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Georgia,country,closed_shell,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Georgia,country,shelling_stock,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Georgia,country,kernels,0,inferred_zero,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Georgia,country,total,1010981,reported,2026_02.pdf,3
+2026-02,2026-02,2025/2026,monthly,Europe,Germany,country,open_inshell,12290538,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Germany,country,closed_shell,115,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Germany,country,shelling_stock,774,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Germany,country,kernels,386787,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Germany,country,total,12678214,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Greece,country,open_inshell,260805,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Greece,country,closed_shell,123,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Greece,country,shelling_stock,1672,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Greece,country,kernels,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Greece,country,total,262600,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Italy,country,open_inshell,2795019,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Italy,country,closed_shell,1164816,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Italy,country,shelling_stock,98085,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Italy,country,kernels,257355,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Italy,country,total,4315275,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Latvia,country,open_inshell,263750,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Latvia,country,closed_shell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Latvia,country,shelling_stock,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Latvia,country,kernels,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Latvia,country,total,263750,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Lithuania,country,open_inshell,1088450,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Lithuania,country,closed_shell,326,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Lithuania,country,shelling_stock,1751,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Lithuania,country,kernels,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Lithuania,country,total,1090527,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Luxembourg,country,open_inshell,1056000,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Luxembourg,country,closed_shell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Luxembourg,country,shelling_stock,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Luxembourg,country,kernels,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Luxembourg,country,total,1056000,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Netherlands,country,open_inshell,1483092,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Netherlands,country,closed_shell,1241,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Netherlands,country,shelling_stock,5289,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Netherlands,country,kernels,146138,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Netherlands,country,total,1635760,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Norway,country,open_inshell,17000,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Norway,country,closed_shell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Norway,country,shelling_stock,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Norway,country,kernels,5000,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Norway,country,total,22000,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Poland,country,open_inshell,2717478,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Poland,country,closed_shell,537,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Poland,country,shelling_stock,9865,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Poland,country,kernels,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Poland,country,total,2727880,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Portugal,country,open_inshell,44000,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Portugal,country,closed_shell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Portugal,country,shelling_stock,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Portugal,country,kernels,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Portugal,country,total,44000,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Romania,country,open_inshell,332287,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Romania,country,closed_shell,70400,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Romania,country,shelling_stock,35200,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Romania,country,kernels,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Romania,country,total,437887,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Russia,country,open_inshell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Russia,country,closed_shell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Russia,country,shelling_stock,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Russia,country,kernels,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Russia,country,total,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Spain,country,open_inshell,5208172,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Spain,country,closed_shell,3731,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Spain,country,shelling_stock,3309,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Spain,country,kernels,44000,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Spain,country,total,5259212,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Sweden,country,open_inshell,-87244,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Sweden,country,closed_shell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Sweden,country,shelling_stock,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Sweden,country,kernels,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Sweden,country,total,-87244,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Switzerland,country,open_inshell,264000,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Switzerland,country,closed_shell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Switzerland,country,shelling_stock,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Switzerland,country,kernels,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Switzerland,country,total,264000,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Ukraine,country,open_inshell,254000,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Ukraine,country,closed_shell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Ukraine,country,shelling_stock,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Ukraine,country,kernels,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Ukraine,country,total,254000,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,United Kingdom,country,open_inshell,1359855,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,United Kingdom,country,closed_shell,581,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,United Kingdom,country,shelling_stock,3564,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,United Kingdom,country,kernels,264990,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,United Kingdom,country,total,1628990,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Other Europe,other_region,open_inshell,918671,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Other Europe,other_region,closed_shell,36027,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Other Europe,other_region,shelling_stock,502,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Other Europe,other_region,kernels,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Europe,Other Europe,other_region,total,955200,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,China,country,open_inshell,476561,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,China,country,closed_shell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,China,country,shelling_stock,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,China,country,kernels,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,China,country,total,476561,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Hong Kong,country,open_inshell,1120999,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Hong Kong,country,closed_shell,128815,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Hong Kong,country,shelling_stock,69961,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Hong Kong,country,kernels,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Hong Kong,country,total,1319775,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,India,country,open_inshell,1931637,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,India,country,closed_shell,317,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,India,country,shelling_stock,3546,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,India,country,kernels,88000,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,India,country,total,2023500,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Indonesia,country,open_inshell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Indonesia,country,closed_shell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Indonesia,country,shelling_stock,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Indonesia,country,kernels,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Indonesia,country,total,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Japan,country,open_inshell,384971,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Japan,country,closed_shell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Japan,country,shelling_stock,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Japan,country,kernels,33000,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Japan,country,total,417971,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,"Korea, South",country,open_inshell,1143942,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,"Korea, South",country,closed_shell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,"Korea, South",country,shelling_stock,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,"Korea, South",country,kernels,820731,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,"Korea, South",country,total,1964673,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Malaysia,country,open_inshell,29050,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Malaysia,country,closed_shell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Malaysia,country,shelling_stock,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Malaysia,country,kernels,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Malaysia,country,total,29050,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Philippines,country,open_inshell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Philippines,country,closed_shell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Philippines,country,shelling_stock,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Philippines,country,kernels,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Philippines,country,total,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Singapore,country,open_inshell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Singapore,country,closed_shell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Singapore,country,shelling_stock,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Singapore,country,kernels,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Singapore,country,total,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Taiwan,country,open_inshell,392591,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Taiwan,country,closed_shell,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Taiwan,country,shelling_stock,0,inferred_zero,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Taiwan,country,kernels,10582,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Taiwan,country,total,403173,reported,2026_02.pdf,4
+2026-02,2026-02,2025/2026,monthly,Asia,Thailand,country,open_inshell,406072,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Asia,Thailand,country,closed_shell,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Asia,Thailand,country,shelling_stock,1778,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Asia,Thailand,country,kernels,43320,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Asia,Thailand,country,total,451170,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Asia,Vietnam,country,open_inshell,5173741,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Asia,Vietnam,country,closed_shell,1059175,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Asia,Vietnam,country,shelling_stock,475699,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Asia,Vietnam,country,kernels,132878,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Asia,Vietnam,country,total,6841493,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Asia,Other Asia,other_region,open_inshell,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Asia,Other Asia,other_region,closed_shell,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Asia,Other Asia,other_region,shelling_stock,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Asia,Other Asia,other_region,kernels,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Asia,Other Asia,other_region,total,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Algeria,country,open_inshell,217850,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Algeria,country,closed_shell,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Algeria,country,shelling_stock,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Algeria,country,kernels,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Algeria,country,total,217850,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Bahrain,country,open_inshell,43000,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Bahrain,country,closed_shell,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Bahrain,country,shelling_stock,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Bahrain,country,kernels,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Bahrain,country,total,43000,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Egypt,country,open_inshell,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Egypt,country,closed_shell,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Egypt,country,shelling_stock,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Egypt,country,kernels,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Egypt,country,total,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Israel,country,open_inshell,1560199,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Israel,country,closed_shell,221,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Israel,country,shelling_stock,3230,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Israel,country,kernels,161196,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Israel,country,total,1724846,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Jordan,country,open_inshell,1434462,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Jordan,country,closed_shell,378,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Jordan,country,shelling_stock,3159,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Jordan,country,kernels,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Jordan,country,total,1437999,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Kuwait,country,open_inshell,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Kuwait,country,closed_shell,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Kuwait,country,shelling_stock,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Kuwait,country,kernels,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Kuwait,country,total,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Lebanon,country,open_inshell,160750,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Lebanon,country,closed_shell,88000,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Lebanon,country,shelling_stock,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Lebanon,country,kernels,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Lebanon,country,total,248750,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Morocco,country,open_inshell,869249,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Morocco,country,closed_shell,4700,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Morocco,country,shelling_stock,3688,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Morocco,country,kernels,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Morocco,country,total,877637,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Qatar,country,open_inshell,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Qatar,country,closed_shell,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Qatar,country,shelling_stock,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Qatar,country,kernels,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Qatar,country,total,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Saudi Arabia,country,open_inshell,2523587,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Saudi Arabia,country,closed_shell,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Saudi Arabia,country,shelling_stock,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Saudi Arabia,country,kernels,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Saudi Arabia,country,total,2523587,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,South Africa,country,open_inshell,43445,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,South Africa,country,closed_shell,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,South Africa,country,shelling_stock,855,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,South Africa,country,kernels,11040,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,South Africa,country,total,55340,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Turkey,country,open_inshell,3917988,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Turkey,country,closed_shell,736888,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Turkey,country,shelling_stock,2164018,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Turkey,country,kernels,203241,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Turkey,country,total,7022135,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,United Arab Emirates,country,open_inshell,3172571,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,United Arab Emirates,country,closed_shell,299719,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,United Arab Emirates,country,shelling_stock,161080,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,United Arab Emirates,country,kernels,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,United Arab Emirates,country,total,3633370,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Other Middle East & Africa,other_region,open_inshell,870001,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Other Middle East & Africa,other_region,closed_shell,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Other Middle East & Africa,other_region,shelling_stock,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Other Middle East & Africa,other_region,kernels,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Middle East & Africa,Other Middle East & Africa,other_region,total,870001,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,Australia,country,open_inshell,261759,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,Australia,country,closed_shell,123,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,Australia,country,shelling_stock,1318,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,Australia,country,kernels,83441,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,Australia,country,total,346641,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,Fr. Polynesia (Tahiti),country,open_inshell,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,Fr. Polynesia (Tahiti),country,closed_shell,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,Fr. Polynesia (Tahiti),country,shelling_stock,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,Fr. Polynesia (Tahiti),country,kernels,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,Fr. Polynesia (Tahiti),country,total,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,New Zealand,country,open_inshell,84000,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,New Zealand,country,closed_shell,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,New Zealand,country,shelling_stock,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,New Zealand,country,kernels,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,New Zealand,country,total,84000,reported,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,Other Australia/Oceania,other_region,open_inshell,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,Other Australia/Oceania,other_region,closed_shell,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,Other Australia/Oceania,other_region,shelling_stock,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,Other Australia/Oceania,other_region,kernels,0,inferred_zero,2026_02.pdf,5
+2026-02,2026-02,2025/2026,monthly,Australia/Oceania,Other Australia/Oceania,other_region,total,0,inferred_zero,2026_02.pdf,5

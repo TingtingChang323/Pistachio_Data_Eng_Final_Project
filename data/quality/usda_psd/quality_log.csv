@@ -1,0 +1,11 @@
+retrieved_on,snapshot_id,source_file,phase,check,status,severity,count,example,decision
+2026-11-22,a309bc40a048408d20955f80c283cc0b29d4886a7400170de0643b37f040f87e,psd.xls,clean,formatted_values,observed,recoverable,1421,"row 5, E4, 2013/2014, Beginning Stocks: '1,500'",Remove grouping commas and store integer metric tons.
+2026-11-22,a309bc40a048408d20955f80c283cc0b29d4886a7400170de0643b37f040f87e,psd.xls,clean,missing_values,pass,recoverable,0,,Keep null and skip equations that depend on the value.
+2026-11-22,a309bc40a048408d20955f80c283cc0b29d4886a7400170de0643b37f040f87e,psd.xls,clean,reported_zeros,observed,recoverable,1403,"row 1, AS, 2013/2014, Beginning Stocks",Keep source zeros as reported observations.
+2026-11-22,a309bc40a048408d20955f80c283cc0b29d4886a7400170de0643b37f040f87e,psd.xls,clean,negative_values,pass,recoverable,0,,Keep the signed source value and review its context.
+2026-11-22,a309bc40a048408d20955f80c283cc0b29d4886a7400170de0643b37f040f87e,psd.xls,clean,duplicate_rows,pass,recoverable,0,,Retain all raw rows and publish the first identical record.
+2026-11-22,a309bc40a048408d20955f80c283cc0b29d4886a7400170de0643b37f040f87e,psd.xls,validate,all_zero_groups,observed,recoverable,42,GR 2013/2014,Keep the reported values and flag coverage.
+2026-11-22,a309bc40a048408d20955f80c283cc0b29d4886a7400170de0643b37f040f87e,psd.xls,validate,stock_continuity,pass,recoverable,0,,Review gaps between adjacent market years.
+2026-11-22,a309bc40a048408d20955f80c283cc0b29d4886a7400170de0643b37f040f87e,psd.xls,validate,total_supply,pass,critical,364,AS 2013/2014,Published totals agree.
+2026-11-22,a309bc40a048408d20955f80c283cc0b29d4886a7400170de0643b37f040f87e,psd.xls,validate,total_distribution,pass,critical,364,AS 2013/2014,Published totals agree.
+2026-11-22,a309bc40a048408d20955f80c283cc0b29d4886a7400170de0643b37f040f87e,psd.xls,validate,supply_equals_distribution,pass,critical,364,AS 2013/2014,Published totals agree.

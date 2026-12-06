@@ -1,12 +1,12 @@
 """Run the whole pipeline with one command: source files -> raw -> clean -> serving -> checks.
 
 Stages, in order (each dataset runs extract, ingestion, clean before the next dataset starts):
-    setup      create the raw and clean tables (sql/<dataset>.sql); safe to rerun, off by default
+    setup      create the raw and clean tables (sql/raw_clean/<dataset>.sql); safe to rerun, off by default
     extract    register each source file and write its manifest
     ingestion  load source cells into the raw tables
     clean      validate and publish the clean tables
     serving    rebuild every serving table (src/serving/build.py)
-    checks     run sql/acp_checks.sql and sql/serving/checks.sql; any failure fails the run
+    checks     run sql/quality_checks/acp_checks.sql and sql/quality_checks/serving_checks.sql; any failure fails the run
 
 Every step reruns safely: loads skip rows already present and clean/serving tables are replaced.
 The run stops at the first failing step and exits non-zero.
@@ -72,8 +72,8 @@ def source_steps(dataset: str, stages: list[str], args) -> list[Step]:
 
 
 def check_serving() -> None:
-    """Run sql/serving/checks.sql and fail when any check reports failing rows."""
-    output = query((REPO_ROOT / "sql" / "serving" / "checks.sql").read_text(encoding="utf-8"))
+    """Run sql/quality_checks/serving_checks.sql and fail when any check reports failing rows."""
+    output = query((REPO_ROOT / "sql" / "quality_checks" / "serving_checks.sql").read_text(encoding="utf-8"))
     rows = [line.split("|") for line in output.splitlines() if line.count("|") >= 3]
     failed = [row for row in rows if row[1] == "FAIL"]
     for name, status, count, examples in rows:
@@ -84,8 +84,8 @@ def check_serving() -> None:
 
 
 def check_acp() -> None:
-    """Run sql/acp_checks.sql and fail when any cross-report check has mismatches."""
-    output = query((REPO_ROOT / "sql" / "acp_checks.sql").read_text(encoding="utf-8"))
+    """Run sql/quality_checks/acp_checks.sql and fail when any cross-report check has mismatches."""
+    output = query((REPO_ROOT / "sql" / "quality_checks" / "acp_checks.sql").read_text(encoding="utf-8"))
     lines = output.splitlines()
     summary = lines[lines.index("Summary") + 1: lines.index("Mismatches")]
     mismatched = 0
@@ -102,7 +102,7 @@ def check_acp() -> None:
 def plan(args) -> list[Step]:
     steps = []
     if "setup" in args.stages:
-        steps += [Step(f"{d}: setup", psql_file(f"sql/{d}.sql")) for d in args.datasets]
+        steps += [Step(f"{d}: setup", psql_file(f"sql/raw_clean/{d}.sql")) for d in args.datasets]
     source_stages = [stage for stage in SOURCE_STAGES if stage in args.stages]
     for dataset in args.datasets:
         steps += source_steps(dataset, source_stages, args)

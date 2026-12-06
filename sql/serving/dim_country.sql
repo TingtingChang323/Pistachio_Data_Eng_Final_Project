@@ -10,7 +10,7 @@
 --   analysis_group  European Union for EU-27 members, Greater China for mainland China,
 --                   Hong Kong, and Macao, otherwise the country itself
 -- Countries come from the FAO trade and producer price tables plus every mapped code,
--- so a mistyped code shows up as a row with no name (see checks.sql).
+-- so a mistyped code shows up as a row with no name (see sql/quality_checks/serving_checks.sql).
 
 DROP TABLE IF EXISTS serving.dim_country;
 

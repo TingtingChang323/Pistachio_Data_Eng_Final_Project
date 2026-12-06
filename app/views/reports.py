@@ -3,8 +3,8 @@ from datetime import datetime
 import pandas as pd
 import streamlit as st
 
-import model
-import report
+from src.analysis import q4_prediction as model
+from src.analysis import report
 
 st.title("Live reports")
 st.caption("Every number below is recomputed from the database when the page loads or the data "

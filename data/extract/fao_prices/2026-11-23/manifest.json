@@ -1,0 +1,43 @@
+{
+  "retrieved_on": "2026-11-23",
+  "source_url": "https://www.fao.org/faostat/en/#data/PP",
+  "source_file": "FAOSTAT_data_en_11-23-2026.csv",
+  "source_format": "csv",
+  "source_has_bom": true,
+  "source_size_bytes": 19878,
+  "source_sha256": "856315d4df75772aa17cc17ac0d47694a3b997bd1e2eb9ad29413e13476770cd",
+  "columns": [
+    "Domain Code",
+    "Domain",
+    "Area Code (M49)",
+    "Area",
+    "Element Code",
+    "Element",
+    "Item Code (CPC)",
+    "Item",
+    "Year Code",
+    "Year",
+    "Months Code",
+    "Months",
+    "Unit",
+    "Value",
+    "Flag",
+    "Flag Description"
+  ],
+  "domains": [
+    "Producer Prices"
+  ],
+  "elements": [
+    "Producer Price (USD/tonne)"
+  ],
+  "items": [
+    "Pistachios, in shell"
+  ],
+  "years": [
+    "2011",
+    "2024"
+  ],
+  "area_count": 12,
+  "source_row_count": 108,
+  "s3_uri": "s3://pistachio-project/raw/fao_prices/2026-11-23/FAOSTAT_data_en_11-23-2026.csv"
+}
