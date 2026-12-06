@@ -1,0 +1,65 @@
+{
+  "retrieved_on": "2026-11-23",
+  "source_url": "https://www.fao.org/faostat/en/#data/TM",
+  "archive_file": "Trade_DetailedTradeMatrix_E_All_Data_(Normalized).zip",
+  "archive_size_bytes": 498662219,
+  "archive_sha256": "c0774032fbc4af559481fa8b8b8eca9e523ce20f2a52a12e38eacbf60f10c3cd",
+  "source_file": "Trade_DetailedTradeMatrix_E_All_Data_(Normalized).csv",
+  "source_size_bytes": 8488396197,
+  "source_sha256": "b28e86ddb847fad2783f21ef209d15de5bc55449149716c570c246c2b1294657",
+  "columns": [
+    "Reporter Country Code",
+    "Reporter Country Code (M49)",
+    "Reporter Countries",
+    "Partner Country Code",
+    "Partner Country Code (M49)",
+    "Partner Countries",
+    "Item Code",
+    "Item Code (CPC)",
+    "Item",
+    "Element Code",
+    "Element",
+    "Year Code",
+    "Year",
+    "Unit",
+    "Value",
+    "Flag"
+  ],
+  "source_row_count": 52410630,
+  "item_code": "223",
+  "item_row_count": 103838,
+  "extract_file": "pistachio_rows.csv",
+  "extract_sha256": "ea9a68da886ca406ee05d90bd015a77eadfb4361ae365a67bc6a88271fedfe15",
+  "code_lists": {
+    "reporter_countries": {
+      "file": "Trade_DetailedTradeMatrix_E_ReporterCountries.csv",
+      "sha256": "51371f9bab34b21286bb56bd16156166f34c8bd8691fb12220cd4f3bd79f2497",
+      "columns": [
+        "Reporter Country Code",
+        "M49 Code",
+        "Reporter Countries"
+      ],
+      "row_count": 232
+    },
+    "partner_countries": {
+      "file": "Trade_DetailedTradeMatrix_E_PartnerCountries.csv",
+      "sha256": "1d40434b1bfbdfce056887190474cbad517ecf5bd3fd969e064fae0025c74301",
+      "columns": [
+        "Partner Country Code",
+        "M49 Code",
+        "Partner Countries"
+      ],
+      "row_count": 255
+    },
+    "flags": {
+      "file": "Trade_DetailedTradeMatrix_E_Flags.csv",
+      "sha256": "85e924f38861df798974e5f04d51997c4d0dc00a7ed09a7824af74a5af1d7c60",
+      "columns": [
+        "Flag",
+        " Description"
+      ],
+      "row_count": 4
+    }
+  },
+  "s3_uri": "s3://pistachio-project/raw/fao_trade/2026-11-23/Trade_DetailedTradeMatrix_E_All_Data_(Normalized).zip"
+}
