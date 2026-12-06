@@ -86,6 +86,7 @@ with try_tab:
         charts.show(prediction_chart(own_preds), own_preds)
 
 with method:
+    components.units_note()
     left, right = st.columns(2, gap="large")
     with left:
         components.section("Coefficients", "Default model, fit on all training rows. Effect on the log price "

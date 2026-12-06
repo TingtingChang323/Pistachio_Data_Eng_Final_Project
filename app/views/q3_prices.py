@@ -60,6 +60,7 @@ with explore:
                  "price_gap_usd_per_kg", "share_of_producer_exports_mt", "source_side", "value_basis"]])
 
 with method:
+    components.units_note()
     components.section("World totals", "All producers together. Two panels rather than two y-axes: volume and "
                                        "price share the year axis only.")
     left, right = st.columns(2, gap="large")

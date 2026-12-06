@@ -75,6 +75,7 @@ with explore:
                    "computed over all market years.")
 
 with method:
+    components.units_note()
     components.section("High vs low production years",
                        "The comparison promised in Milestone 2. Production grew about "
                        f"{summary.metrics['trend_growth']:.0f}% a year, so low years cluster early in the period.")

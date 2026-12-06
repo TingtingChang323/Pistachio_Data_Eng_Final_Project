@@ -99,6 +99,7 @@ with us_tab:
                                 "Metric tons", horizontal=True, sort="-x", height=420), by_country)
 
 with method:
+    components.units_note()
     components.section("Consumption by largest consumers", "USDA PSD domestic consumption, in-shell.")
     sb = loaders.table("supply_balance")
     sb = sb[~sb.is_all_zero]

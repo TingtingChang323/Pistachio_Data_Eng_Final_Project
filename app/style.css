@@ -113,6 +113,13 @@ table.pst-table tbody tr:hover td { background: #FCFAF5; }
 .pst-meaning { padding: 1.15rem 1.4rem 1.2rem 5.1rem; background: var(--pst-kernel); }
 .pst-meaning p { margin: 0.25rem 0 0; font-size: 0.98rem; line-height: 1.55; color: var(--pst-ink); }
 
+/* Units note: opens each Data & method tab; stands out by colour, not size. */
+.pst-note {
+    margin: 0.6rem 0 0.4rem; padding: 0.85rem 1.1rem; background: var(--pst-kernel);
+    border: 1px solid #DCE9CC; border-left: 4px solid var(--pst-green-dark); border-radius: 0.6rem;
+}
+.pst-note p { margin: 0.2rem 0 0; font-size: 0.95rem; line-height: 1.55; color: var(--pst-ink); }
+
 /* Limitations: a full-width card that closes each page. */
 .pst-card {
     height: 100%; padding: 1.1rem 1.3rem; border-radius: 0.9rem; background: #FFFFFF; border: 1px solid #E4DCC8;

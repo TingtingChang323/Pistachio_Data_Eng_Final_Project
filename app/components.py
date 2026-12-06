@@ -72,6 +72,19 @@ def key_insights(insights: list[Insight], implication: str = "") -> None:
     st.html(f'<div class="pst-insights pst-reveal">{report.insights_html(insights, implication)}</div>')
 
 
+UNITS = (
+    "<strong>t</strong> = metric ton (1,000 kg). <strong>k t</strong> = thousand metric tons, so 1,132k t is "
+    "1,132,000 t. USDA PSD production, stocks and consumption are in-shell weight (USDA converts kernels to "
+    "in-shell). FAOSTAT trade covers in-shell pistachios only. ACP figures are the pounds handlers report, "
+    "converted to metric tons, at the weight of each product form (in-shell or kernels). Prices are US$ per kg."
+)
+
+
+def units_note() -> None:
+    """How weights and prices are measured; opens each Data & method tab."""
+    st.html(f'<div class="pst-note"><div class="pst-eyebrow">Units</div><p>{UNITS}</p></div>')
+
+
 def limitations_card(summary: Summary) -> None:
     items = "".join(f"<li>{escape(line)}</li>" for line in summary.limitations)
     st.html(f'<div class="pst-card pst-limits"><h4>Limitations</h4><ul>{items}</ul></div>')
