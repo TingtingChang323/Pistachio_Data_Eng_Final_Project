@@ -38,7 +38,8 @@ def build(sections: list[str], features: list[str] | None = None) -> list[tuple[
     ]
     summaries = {}
     if "Q1 · Supply" in sections:
-        summaries["Q1 · Supply: did weak harvests lead to tighter global supplies?"] = q1_supply.summarize(ws)
+        summaries["Q1 · Supply: did weak harvests lead to tighter global supplies?"] = q1_supply.summarize(
+            ws, loaders.market_events(), loaders.us_inventory())
     if "Q2 · Demand & trade" in sections:
         summaries["Q2 · Demand: how have consumption and trade patterns changed?"] = q2_demand.summarize(
             ws, wt, loaders.importer_year())

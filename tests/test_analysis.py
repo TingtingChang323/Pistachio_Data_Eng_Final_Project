@@ -11,7 +11,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from src.analysis import q3_prices, q4_prediction
+from src.analysis import q1_supply, q3_prices, q4_prediction
 from src.analysis.summary import pct_change_at
 
 
@@ -52,6 +52,37 @@ class PriceModelTest(unittest.TestCase):
     def test_default_features_are_known_at_harvest_time(self):
         # Stocks-to-use closes partway into the target year; the default model must not use it.
         self.assertFalse(set(q4_prediction.DEFAULT_FEATURES) & set(q4_prediction.LATE_FEATURES))
+
+
+class WeatherShockTest(unittest.TestCase):
+    def test_offset_measures_how_much_of_the_loss_other_producers_made_up(self):
+        # Iran loses 100k t in 2018 while the US adds 150k t: other producers more than made up the
+        # loss (150%), which is why world production can rise in a shock year.
+        ws = pd.DataFrame({"market_year_start": [2017, 2018], "market_year": ["2017/2018", "2018/2019"],
+                           "us_production_mt": [300e3, 450e3], "iran_production_mt": [200e3, 100e3],
+                           "turkiye_production_mt": [100e3, 100e3]})
+        ws["production_mt"] = ws.us_production_mt + ws.iran_production_mt + ws.turkiye_production_mt
+        ws["available_supply_mt"] = ws.production_mt * 1.2
+        ws["stocks_to_use_pct"] = [20.0, 22.0]
+        shocks = pd.DataFrame({"year": [2018], "m49": ["364"], "name": ["Iran"]})
+
+        row = q1_supply.shock_table(ws, shocks).iloc[0]
+
+        self.assertAlmostEqual(row["Own crop (%)"], -50.0)
+        self.assertAlmostEqual(row["Loss offset by other producers (%)"], 150.0)
+        self.assertAlmostEqual(row["World production (%)"], 8.3)
+
+    def test_receipts_compare_the_same_month_a_year_earlier(self):
+        # Receipts build up through the season, so October must be compared with last October,
+        # not with September of the same season.
+        inventory = pd.DataFrame({"inventory_item": "crop_receipts",
+                                  "report_month": ["2025-10", "2026-09", "2026-10"],
+                                  "quantity_mt": [700.0, 290.0, 310.0]})
+
+        receipts = q1_supply.receipts_to_date(inventory)
+
+        self.assertEqual(receipts["month"], "2026-10")
+        self.assertEqual(receipts["before_mt"], 700.0)
 
 
 class PriceLinkTest(unittest.TestCase):

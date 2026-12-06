@@ -3,7 +3,10 @@ import pandas as pd
 import streamlit as st
 
 import charts
+import components
 from src.analysis import loaders, q1_supply
+
+MIN_YEARS = 3
 
 st.title("Q1 · Did weak harvests lead to tighter global supplies?")
 st.caption("World balance from USDA PSD (metric tons, in-shell). Available supply = beginning stocks + "
@@ -14,13 +17,18 @@ years = full.market_year_start.astype(int).tolist()
 start, end = st.select_slider("Market years", options=years, value=(years[0], years[-1]),
                               format_func=lambda y: f"{y}/{str(y + 1)[2:]}")
 ws = full[(full.market_year_start >= start) & (full.market_year_start <= end)]
-summary = q1_supply.summarize(ws)
+if len(ws) < MIN_YEARS:
+    st.warning(f"Pick at least {MIN_YEARS} market years: the trend and correlations need them.")
+    st.stop()
+summary = q1_supply.summarize(ws, loaders.market_events(), loaders.us_inventory())
 
 st.info(summary.headline)
-c = st.columns(3)
-c[0].metric("Production vs ending stocks", f"r = {summary.metrics['r_stocks']:.2f}")
-c[1].metric("Production vs stocks-to-use", f"r = {summary.metrics['r_stu']:.2f}")
+c = st.columns(4)
+c[0].metric("World production trend", f"{summary.metrics['trend_growth']:+.1f}% a year")
+c[1].metric("Production change vs stocks-to-use change", f"r = {summary.metrics['r_change']:.2f}")
 c[2].metric(f"Stocks-to-use {summary.metrics['latest_year']}", f"{summary.metrics['latest_stu']:.1f}%")
+if "receipts_change_pct" in summary.metrics:
+    c[3].metric("California receipts vs a year earlier (ACP)", f"{summary.metrics['receipts_change_pct']:+.0f}%")
 
 left, right = st.columns(2)
 with left:
@@ -74,14 +82,17 @@ prod["producer"] = prod.producer.map(dict(zip(["us_production_mt", "iran_product
 charts.show(charts.stacked_area(prod, "label", "mt", "producer", "Production by producer", "Metric tons", order),
             prod.pivot(index="label", columns="producer", values="mt")[order].reset_index())
 
+st.subheader("Weather shocks and the world balance")
+st.caption("Percent change from the previous market year, for each weather shock in `serving.market_events`. "
+           "Offset: other producers' extra harvest as a share of the shocked producer's loss.")
+st.dataframe(summary.tables[q1_supply.SHOCK_TABLE], hide_index=True, width="stretch")
+components.bullet_list(summary.findings)
+
 st.subheader("High vs low production years")
-st.dataframe(summary.tables["High vs low production years (averages)"].style.format("{:,.1f}"),
-             width="stretch")
-for line in summary.findings:
-    st.markdown(f"- {line}")
+st.dataframe(summary.tables[q1_supply.HIGH_LOW_TABLE].style.format("{:,.1f}"), width="stretch")
 
 st.subheader("US context: ACP monthly inventory")
-inv = loaders.table("us_inventory_monthly", "report_month")
+inv = loaders.us_inventory()
 inv["form"] = inv.product_form.map(charts.FORM_NAMES)
 form_scale = charts.color_scale(list(charts.FORM_NAMES.values()), {})
 left, right = st.columns(2)
@@ -102,3 +113,5 @@ with right:
     ).properties(title="Crop receipts, latest report per crop year", height=320)
     charts.show(chart, rec)
 st.caption("ACP covers 2025-09 to the latest report; a crop year still in progress shows receipts to date.")
+
+components.limitations(summary)

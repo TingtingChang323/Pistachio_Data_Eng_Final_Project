@@ -119,6 +119,10 @@ def market_events() -> pd.DataFrame:
     return events
 
 
+def us_inventory() -> pd.DataFrame:
+    return table("us_inventory_monthly", "report_month")
+
+
 def us_shipments() -> pd.DataFrame:
     return table("us_shipments_monthly", "report_month")
 
