@@ -60,6 +60,26 @@ schemas and create tables in `serving`. Ask the database owner for the password.
 To switch back to a local database, run
 `unset PGHOST PGPORT PGUSER PGSSLMODE PGSSLROOTCERT`.
 
+## Run the Whole Pipeline
+
+One command runs every dataset through extract, ingestion, and clean, then rebuilds the
+serving tables and runs every check. It stops at the first failure and exits non-zero.
+Every step reruns safely, so running it again after a fix is fine.
+
+```bash
+python -m src.pipeline --dry-run                       # list the steps
+python -m src.pipeline                                 # run everything
+python -m src.pipeline --stages serving checks         # rebuild gold only (works as `team`)
+python -m src.pipeline --datasets acp --acp-months 2026-10 --stages extract ingestion clean
+```
+
+- **Source files** Extract needs the raw files under `data/raw/` (ACP PDFs download on demand).
+- **Permissions** Writing `raw` and `clean` needs the `postgres` user.
+- **Options** `--setup` also creates the raw and clean tables; `--upload-s3` and `--export-csv` pass through to every extract and clean.
+- **ACP months** Default is every month in `REPORT_URLS` in `src/acp/config.py`.
+
+The per-dataset commands below run one stage at a time.
+
 ## Run ACP Dataset
 
 Run from the repository root. Report months and their PDF links are listed in
@@ -156,6 +176,26 @@ psql -X -v ON_ERROR_STOP=1 -f sql/serving/checks.sql     # every check should pa
 | `serving.us_shipments_monthly` | Report month × monthly/YTD × domestic/export × product form, pounds and metric tons | ACP |
 | `serving.us_export_destinations_monthly` | Report month × destination × product form, mapped to M49 | ACP |
 | `serving.us_inventory_monthly` | Report month × inventory item × product form | ACP |
+| `serving.world_supply_year` | Market year: world balance, stocks-to-use, high/low production group (Q1, Q2) | supply_balance |
+| `serving.importer_year` | Importer × calendar year: imports, share, rank, suppliers (Q2) | trade_flows |
+| `serving.world_trade_year` | Calendar year: trade volume, unit values, concentration, producer prices (Q2, Q3) | exporter_year, importer_year |
+| `serving.price_model_features` | Producer × feature year: supply, stocks, exports in t; producer price in t + 1 (Q4) | supply_balance, exporter_year, FAO prices |
+
+## Explore the Data (Web App)
+
+A Streamlit app reads the serving tables live: one page per research question (Q1-Q4),
+downloadable reports recomputed from the current data, and a pipeline status page that
+shows each layer's tables and runs the checks.
+
+```bash
+python -m pip install -r requirements.txt
+streamlit run app/streamlit_app.py        # opens http://localhost:8501
+```
+
+- **Connection** Set the same `PG*` variables as for the pipeline; `team` is enough.
+- **Freshness** Queries are cached for five minutes; **Refresh data** in the sidebar reloads.
+- **Unpublished tables** A serving table defined in `sql/serving/` but not yet built on the
+  server is built in a temporary schema for each read, and the sidebar says so.
 
 ## Optional S3 Upload
 
@@ -190,6 +230,7 @@ Pistachio_Data_Eng_Final_Project/
 │   ├── fao_trade.sql
 │   ├── fao_prices.sql
 │   └── serving/         # One file per serving table, plus checks.sql
+├── app/                 # Streamlit app: views/ holds one page per question
 ├── src/
 │   ├── common/          # Shared by every dataset
 │   │   ├── settings.py      # REPO_ROOT, S3 bucket and region
@@ -197,6 +238,7 @@ Pistachio_Data_Eng_Final_Project/
 │   │   ├── s3.py            # Upload or verify a raw object
 │   │   ├── files.py         # Atomic manifest writes
 │   │   └── quality_log.py   # Findings log for download-dated sources
+│   ├── pipeline.py      # Run every stage with one command
 │   ├── acp/             # Each dataset has the same four modules:
 │   │   ├── config.py        # paths and defaults
 │   │   ├── extract.py       # register the source file and write its manifest

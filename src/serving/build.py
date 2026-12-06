@@ -24,6 +24,10 @@ TABLES = (
     "us_shipments_monthly",
     "us_export_destinations_monthly",
     "us_inventory_monthly",
+    "world_supply_year",
+    "importer_year",
+    "world_trade_year",
+    "price_model_features",
 )
 
 
