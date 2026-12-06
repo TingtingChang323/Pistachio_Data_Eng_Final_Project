@@ -8,13 +8,15 @@ the PSD market year starting in the event's calendar year (the harvest it damage
 import numpy as np
 import pandas as pd
 
-from src.analysis.summary import Summary, kt, pct, pct_change_at, possessive, signed_pct
+from src.analysis.summary import (CAUSE_TERMS, Insight, Kpi, Summary, event_text, kt, pct, pct_change_at, possessive,
+                                   signed_pct)
 
 PRODUCTION_COLUMNS = {"840": "us_production_mt", "364": "iran_production_mt", "792": "turkiye_production_mt"}
 SHOCK_TABLE = "Weather shocks and the world balance"
 HIGH_LOW_TABLE = "High vs low production years (averages)"
-SHOCK_COLUMNS = ["Shock", "Market year", "Own crop (%)", "World production (%)", "Available supply (%)",
-                 "Stocks-to-use change (pts)", "Loss offset by other producers (%)"]
+OFFSET = "Offset by others (%)"  # other producers' extra harvest as a share of the shocked loss
+SHOCK_COLUMNS = ["Shock", "Market year", "Cause", "What happened", "Own crop (%)", "World production (%)", "Available supply (%)",
+                 "Stocks-to-use change (pts)", OFFSET]
 
 
 def shock_table(ws: pd.DataFrame, shocks: pd.DataFrame) -> pd.DataFrame:
@@ -30,11 +32,13 @@ def shock_table(ws: pd.DataFrame, shocks: pd.DataFrame) -> pd.DataFrame:
         rows.append({
             "Shock": f"{shock.name} {shock.year}",
             "Market year": by_year.market_year[shock.year],
+            "Cause": CAUSE_TERMS[shock.category],
+            "What happened": event_text(shock),
             "Own crop (%)": pct_change_at(own, shock.year),
             "World production (%)": pct_change_at(by_year.production_mt, shock.year),
             "Available supply (%)": pct_change_at(by_year.available_supply_mt, shock.year),
             "Stocks-to-use change (pts)": by_year.stocks_to_use_pct[shock.year] - by_year.stocks_to_use_pct[shock.year - 1],
-            "Loss offset by other producers (%)": 100 * others_gain / own_loss if own_loss > 0 else np.nan,
+            OFFSET: 100 * others_gain / own_loss if own_loss > 0 else np.nan,
         })
     return pd.DataFrame(rows, columns=SHOCK_COLUMNS).round(1)
 
@@ -50,13 +54,16 @@ def receipts_to_date(inventory: pd.DataFrame) -> dict | None:
             "change_pct": pct(receipts[latest], receipts[year_before])}
 
 
-def _cushion_sentence(ws: pd.DataFrame) -> str:
+def _cushion_insight(ws: pd.DataFrame) -> Insight:
     """How much of the average production drop reached available supply, thanks to carried-in stocks."""
     drops = ws[ws.production_yoy_pct < 0]
     production, supply = drops.production_yoy_pct.mean(), drops.available_supply_yoy_pct.mean()
-    return (f"In the {len(drops)} years world production fell, it fell {abs(production):.0f}% on average while "
-            f"available supply fell only {abs(supply):.0f}%: beginning stocks absorbed "
-            f"{(1 - supply / production) * 100:.0f}% of the drop.")
+    absorbed = (1 - supply / production) * 100
+    return Insight("Stocks absorb much of a bad harvest",
+                   f"In the {len(drops)} years world production fell, it fell {abs(production):.0f}% on average, "
+                   f"while available supply fell only {abs(supply):.0f}%. Stocks carried in from the year before "
+                   f"made up the difference.",
+                   f"{absorbed:.0f}%", "of the average production drop absorbed by stocks", "USDA PSD")
 
 
 def _trend(ws: pd.DataFrame) -> tuple[float, pd.Series]:
@@ -67,55 +74,83 @@ def _trend(ws: pd.DataFrame) -> tuple[float, pd.Series]:
     return (np.exp(slope) - 1) * 100, deviation
 
 
-def _headline(shocks: pd.DataFrame, us_receipts: dict | None, recent_shock_hit_largest: bool) -> str:
+def _headline(shocks: pd.DataFrame, us_receipts: dict | None, recent_us_shock, us_share: float,
+              share_year: str) -> str:
     if shocks.empty:
         return "No weather shock in serving.market_events falls within the selected market years."
     own = shocks["Own crop (%)"]
     world = shocks["World production (%)"]
-    offset = shocks["Loss offset by other producers (%)"]
-    largest_offset = "more than all" if offset.max() > 100 else f"{offset.max():.0f}%"
-    text = (f"Weather shocks cut a single producer's crop by {abs(own.max()):.0f}-{abs(own.min()):.0f}%, yet "
-            f"world production moved only {signed_pct(world.min())} to {signed_pct(world.max())} in those years: "
-            f"the other producers' harvests offset {offset.min():.0f}% to {largest_offset} of the loss.")
-    if recent_shock_hit_largest and us_receipts is not None:
-        text += (f" {us_receipts['month'][:4]} is different: the shock hit the largest producer, and ACP crop "
-                 f"receipts through {us_receipts['month']} are {abs(us_receipts['change_pct']):.0f}% below a "
-                 f"year earlier.")
+    offset = shocks[OFFSET]
+    world_phrase = (f"fell by at most {abs(world.min()):.0f}%" if world.min() < 0 else "still grew")
+    text = (f"A weather shock cut one country's crop by {abs(own.max()):.0f}-{abs(own.min()):.0f}%, "
+            f"yet world production {world_phrase} in those years, because the other producers made up "
+            f"{offset.min():.0f}% or more of the loss.")
+    if recent_us_shock is not None and us_receipts is not None:
+        text += (f" {recent_us_shock.year} breaks the pattern: the {recent_us_shock.label} hit the United "
+                 f"States, which grew {us_share:.0f}% of the world crop in {share_year}, and California receipts "
+                 f"through {us_receipts['month']} are {abs(us_receipts['change_pct']):.0f}% below a year earlier.")
     return text
+
+
+def _kpis(shocks: pd.DataFrame, us_receipts: dict | None, recent_us_shock) -> list[Kpi]:
+    if shocks.empty:
+        return []
+    worst = shocks.loc[shocks["Own crop (%)"].idxmin()]
+    offset = shocks[OFFSET]
+    kpis = [
+        Kpi(signed_pct(worst["Own crop (%)"]),
+            f"{possessive(worst.Shock.rsplit(' ', 1)[0])} crop, {worst['Market year']}",
+            "Largest single-country loss among the weather shocks", "shock"),
+        Kpi(signed_pct(worst["World production (%)"]), "World production the same year",
+            "The other producers more than replaced the loss" if worst[OFFSET] > 100
+            else "World output fell far less than the shocked country's", "answer"),
+        Kpi(f"{offset.min():.0f}-{offset.max():.0f}%", "Share of each loss made up by other producers",
+            f"Across the {len(shocks)} shocks in the PSD years", "answer"),
+    ]
+    if recent_us_shock is not None and us_receipts is not None:
+        kpis.append(Kpi(signed_pct(us_receipts["change_pct"]),
+                        f"California receipts, {us_receipts['month']} vs a year earlier",
+                        f"ACP, after the {recent_us_shock.label}", "shock"))
+    return kpis
 
 
 def summarize(ws: pd.DataFrame, events: pd.DataFrame, inventory: pd.DataFrame) -> Summary:
     """Weather shocks against the world balance, the stock cushion, and the high/low production comparison."""
-    weather = events[events.category == "weather"].assign(label=lambda e: e.name + " " + e.year.astype(str))
+    weather = events[events.category == "weather"].assign(shock=lambda e: e.name + " " + e.year.astype(str))
     shocks = shock_table(ws, weather)
     us_receipts = receipts_to_date(inventory)
     last = ws.iloc[-1]
     # A US shock after the last PSD year is measured with ACP receipts (California handlers).
     after_psd = weather[(weather.year > ws.market_year_start.max()) & (weather.m49 == "840")]
     largest_m49 = max(PRODUCTION_COLUMNS, key=lambda m49: last[PRODUCTION_COLUMNS[m49]])
-    s = Summary(headline=_headline(shocks, us_receipts, not after_psd.empty and largest_m49 == "840"))
+    recent_us_shock = next(after_psd.itertuples(), None) if largest_m49 == "840" else None
+    us_share = 100 * last.us_production_mt / last.production_mt
+    first_share = 100 * ws.us_production_mt.iloc[0] / ws.production_mt.iloc[0]
+    s = Summary(headline=_headline(shocks, us_receipts, recent_us_shock, us_share, last.market_year),
+                kpis=_kpis(shocks, us_receipts, recent_us_shock))
+    s.implication = (f"A failure in one country has been absorbed so far, because three producers rarely fail in "
+                     f"the same year. The risk is now concentrated: the United States grew {us_share:.0f}% of the "
+                     f"world crop in {last.market_year}, up from {first_share:.0f}% in {ws.market_year.iloc[0]}, so "
+                     f"a US failure like {after_psd.year.iloc[0] if not after_psd.empty else 'a frost year'}'s "
+                     f"leaves the other producers much less room to fill the gap.")
 
-    for _, row in shocks.iterrows():
-        producer = row.Shock.rsplit(" ", 1)[0]
-        s.findings.append(f"{row.Shock} ({row['Market year']}): {possessive(producer)} crop "
-                          f"{signed_pct(row['Own crop (%)'])}, world production "
-                          f"{signed_pct(row['World production (%)'])}, available supply "
-                          f"{signed_pct(row['Available supply (%)'])}, stocks-to-use "
-                          f"{row['Stocks-to-use change (pts)']:+.1f} points.")
-    if not after_psd.empty and us_receipts is not None:
-        s.findings.append(f"United States {after_psd.year.iloc[0]}: California crop receipts through "
-                          f"{us_receipts['month']} were {kt(us_receipts['now_mt'])} against "
-                          f"{kt(us_receipts['before_mt'])} a year earlier ({signed_pct(us_receipts['change_pct'])}).")
-    s.findings.append(_cushion_sentence(ws))
     growth, deviation = _trend(ws)
-    s.findings.append(f"World production grew about {growth:.1f}% a year, from {kt(ws.production_mt.iloc[0])} "
-                      f"({ws.market_year.iloc[0]}) to {kt(last.production_mt)} ({last.market_year}); stocks-to-use "
-                      f"went from {ws.stocks_to_use_pct.iloc[0]:.1f}% to {last.stocks_to_use_pct:.1f}%.")
+    first_stocks, last_stocks = ws.stocks_to_use_pct.iloc[0], last.stocks_to_use_pct
     r_deviation = deviation.corr(ws.stocks_to_use_pct)
     r_change = ws.production_yoy_pct.corr(ws.stocks_to_use_pct.diff())
-    s.findings.append(f"Tightness follows the year-to-year shock, not the level: production relative to its "
-                      f"trend is unrelated to stocks-to-use (r = {r_deviation:.2f}), while the change in production "
-                      f"and the change in stocks-to-use move together (r = {r_change:.2f}).")
+    s.insights = [
+        _cushion_insight(ws),
+        Insight(f"The market carries a larger buffer than in {ws.market_year.iloc[0]}",
+                f"World production grew about {growth:.1f}% a year, from {kt(ws.production_mt.iloc[0])} in "
+                f"{ws.market_year.iloc[0]} to {kt(last.production_mt)} in {last.market_year}. Ending stocks grew "
+                f"faster, from {first_stocks:.0f}% to {last_stocks:.0f}% of a year's consumption.",
+                f"{first_stocks:.0f}% → {last_stocks:.0f}%", "Stocks-to-use", "USDA PSD"),
+        Insight("A sudden drop tightens supply; a below-trend year does not",
+                f"Stocks-to-use tends to fall in the years production falls from the year before "
+                f"(r = {r_change:.2f}). Whether production sits above or below its long-run trend tells almost "
+                f"nothing about stocks (r = {r_deviation:.2f}).",
+                f"r = {r_change:.2f}", "Production change vs stocks-to-use change", "USDA PSD"),
+    ]
 
     cols = ["production_mt", "beginning_stocks_mt", "available_supply_mt", "ending_stocks_mt", "stocks_to_use_pct"]
     means = ws.groupby("group_label")[cols].mean().T.reindex(columns=["High production", "Low production"])
@@ -125,6 +160,10 @@ def summarize(ws: pd.DataFrame, events: pd.DataFrame, inventory: pd.DataFrame) -
     low = ws[ws.production_group == "low"]
     midpoint = ws.market_year_start.median()
     s.tables[SHOCK_TABLE] = shocks
+    if not shocks.empty:
+        s.emphasize(SHOCK_TABLE, int(shocks["Own crop (%)"].idxmin()), "Own crop (%)", "shock")
+        for row in shocks.index[shocks[OFFSET] >= 100]:
+            s.emphasize(SHOCK_TABLE, int(row), OFFSET)
     s.tables[HIGH_LOW_TABLE] = means.round(1)
 
     s.limitations += [
@@ -139,7 +178,7 @@ def summarize(ws: pd.DataFrame, events: pd.DataFrame, inventory: pd.DataFrame) -
     if us_receipts is not None:
         s.limitations.append(f"ACP receipts are product weight reported by California handlers through "
                              f"{us_receipts['month']}; the season's deliveries may not be complete.")
-    s.cite(weather[weather.label.isin(shocks.Shock) | weather.index.isin(after_psd.index)])
+    s.cite(weather[weather.shock.isin(shocks.Shock) | weather.index.isin(after_psd.index)])
     s.metrics.update(r_deviation=r_deviation, r_change=r_change, trend_growth=growth,
                      r_stocks=ws.production_mt.corr(ws.ending_stocks_mt),
                      latest_stu=last.stocks_to_use_pct, latest_year=last.market_year)

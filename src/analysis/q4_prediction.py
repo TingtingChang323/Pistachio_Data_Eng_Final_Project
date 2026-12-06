@@ -11,7 +11,7 @@ scored on the same rows (those with every feature), so their errors can be compa
 import numpy as np
 import pandas as pd
 
-from src.analysis.summary import Summary
+from src.analysis.summary import Insight, Kpi, Summary, change_words, possessive, signed_pct
 
 FEATURES = {
     "Harvest change (country)": "d_production",
@@ -26,11 +26,11 @@ FEATURES = {
 DEFAULT_FEATURES = ["Harvest change (country)", "Export demand change (country)"]
 LATE_FEATURES = ["Stocks-to-use (country)", "World stocks-to-use"]
 FEATURE_SETS = {
-    "Harvest and export change (default)": DEFAULT_FEATURES,
-    "Default + stocks-to-use": [*DEFAULT_FEATURES, "Stocks-to-use (country)"],
+    "Harvest + export change": DEFAULT_FEATURES,
+    "Harvest + export + stocks-to-use": [*DEFAULT_FEATURES, "Stocks-to-use (country)"],
     "World totals only": ["World harvest change", "World stocks-to-use", "World export demand change"],
 }
-BASELINES = {"Baseline (no change)": "assuming no change", "Drift only": "the average past change"}
+BASELINES = {"Baseline (no change)": "assuming no change", "Drift only": "extending the average trend"}
 FEATURE_SET_TABLE = "Error by feature set (same predictions)"
 
 
@@ -130,37 +130,64 @@ def summarize(df: pd.DataFrame, labels: list[str] = DEFAULT_FEATURES, ridge: flo
     mae = scores.set_index("Method")["MAE ($/kg)"]
     years = f"{int(preds.target_year.min())}-{int(preds.target_year.max())}"
     if "Model" in mae:
-        versus = "; ".join(f"{abs(1 - mae['Model'] / mae[m]) * 100:.0f}% {'below' if mae['Model'] < mae[m] else 'above'} "
-                           f"{phrase} (${mae[m]:.2f})" for m, phrase in BASELINES.items())
-        headline = (f"Across {len(preds)} out-of-sample predictions of {years} prices, the model's average "
-                    f"error is ${mae['Model']:.2f}/kg: {versus}.")
+        inputs = ("only what is known at harvest (the change in a country's crop and exports)"
+                  if list(labels) == DEFAULT_FEATURES else ", ".join(labels).lower())
+        versus = " and ".join(f"${mae[m]:.2f} when {phrase}" for m, phrase in BASELINES.items())
+        headline = (f"Using {inputs}, the model misses next year's grower price by ${mae['Model']:.2f}/kg on "
+                    f"average, against {versus} ({len(preds)} out-of-sample predictions of {years} prices).")
     else:
         headline = (f"Without features, the average past change gives an error of ${mae['Drift only']:.2f}/kg "
                     f"against ${mae['Baseline (no change)']:.2f}/kg for assuming no change ({len(preds)} predictions).")
     s = Summary(headline=headline)
+    if "Model" in mae:
+        skill = (1 - mae["Model"] / mae["Baseline (no change)"]) * 100
+        s.kpis = [Kpi(f"${mae['Model']:.2f}", "Model error per kg", f"Mean absolute error, {len(preds)} predictions",
+                      "answer"),
+                  Kpi(f"${mae['Baseline (no change)']:.2f}", "Error when assuming no change", "Naive baseline"),
+                  Kpi(f"${mae['Drift only']:.2f}", "Error when extending the average trend", "Drift baseline"),
+                  Kpi(f"{-skill:+.0f}%", "Model error vs assuming no change", f"Prices for {years}",
+                      "answer" if skill > 0 else "context")]
+        s.implication = (f"Harvest-time data narrows next year's price error by {skill:.0f}% against a naive guess, "
+                         f"on a small sample. Use the forecast for direction and a range in contract talks, not as a "
+                         f"point price." if skill > 0 else
+                         "These features do not beat a naive guess; plan with the current price and its usual range.")
 
     by_set = pd.DataFrame(
         [{"Method": name, "MAE ($/kg)": _model_mae(df, feats, ridge, min_train)} for name, feats in FEATURE_SETS.items()]
         + [{"Method": m, "MAE ($/kg)": mae[m]} for m in BASELINES])
     s.tables["Backtest scores"] = scores.round(2)
     s.tables[FEATURE_SET_TABLE] = by_set.round(3)
+    s.emphasize(FEATURE_SET_TABLE, int(by_set["MAE ($/kg)"].idxmin()), "MAE ($/kg)")
+    s.emphasize(FEATURE_SET_TABLE, int(by_set["MAE ($/kg)"].idxmin()), "Method")
     if not forecasts.empty:
         s.tables["Indicative forecasts for the next unpriced year"] = forecasts.reset_index(drop=True).round(2)
-    best = by_set.sort_values("MAE ($/kg)").iloc[0]
-    s.findings.append(f"On the same {len(preds)} predictions, the lowest error comes from {best.Method.lower()} "
-                      f"(${best['MAE ($/kg)']:.2f}/kg); adding stocks-to-use or using world totals raises it.")
-    if not coefs.empty:
+    ranked = by_set[by_set.Method.isin(FEATURE_SETS)].sort_values("MAE ($/kg)")
+    best, rest = ranked.iloc[0], ranked.iloc[1:]
+    others = " and ".join(f"${mae:.2f} with {method.lower()}" for method, mae in zip(rest.Method, rest["MAE ($/kg)"]))
+    s.insights.append(Insight(
+        f"{best.Method} predicts best",
+        f"On the same {len(preds)} predictions, the model using {best.Method.lower()} misses by "
+        f"${best['MAE ($/kg)']:.2f}/kg on average. Other inputs do worse: {others}.",
+        f"${rest.iloc[0]['MAE ($/kg)']:.2f}", f"Error per kg with {rest.iloc[0].Method.lower()}",
+        "FAOSTAT, USDA PSD"))
+    if not coefs.empty and "Model" in mae:
         drift = np.exp(coefs.iloc[0]["Coefficient (per 1 SD)"]) - 1
-        largest = coefs.iloc[1:]["Coefficient (per 1 SD)"].abs().max()
         drift_share = (mae["Baseline (no change)"] - mae["Drift only"]) / (mae["Baseline (no change)"] - mae["Model"])
-        s.findings.append(f"The intercept implies grower prices fell {abs(drift) * 100:.1f}% a year on average. That "
-                          f"drift alone accounts for {drift_share * 100:.0f}% of the gain over assuming no change; "
-                          f"the feature coefficients are small (at most {largest:.3f} per SD of the log change).")
-    miss = preds.assign(err=preds.get("Model", preds["Drift only"]) - preds.target_price_usd_per_kg)
-    worst = miss.loc[miss.err.abs().idxmax()]
-    s.findings.append(f"Largest miss: {worst.country} {int(worst.target_year)}, when the price moved "
-                      f"{(worst.target_price_usd_per_kg / worst.producer_price_usd_per_kg - 1) * 100:+.0f}% "
-                      f"(${worst.producer_price_usd_per_kg:.2f} to ${worst.target_price_usd_per_kg:.2f}/kg).")
+        s.insights.append(Insight(
+            f"{'Most' if drift_share > 0.5 else 'Part'} of the gain comes from the price trend",
+            f"Grower prices {'fell' if drift < 0 else 'rose'} {abs(drift) * 100:.1f}% a year on average in the "
+            f"training years. Extending that trend alone delivers {drift_share * 100:.0f}% of the model's improvement "
+            f"over assuming no change.",
+            f"{drift_share * 100:.0f}%", "of the gain from the trend alone", "FAOSTAT"))
+    predicted = preds.get("Model", preds["Drift only"])
+    worst = preds.loc[(predicted - preds.target_price_usd_per_kg).abs().idxmax()]
+    move = (worst.target_price_usd_per_kg / worst.producer_price_usd_per_kg - 1) * 100
+    s.insights.append(Insight(
+        f"The biggest miss: {worst.country} {int(worst.target_year)}",
+        f"{possessive(worst.country)} grower price {change_words(move)} in {int(worst.target_year)}, from "
+        f"${worst.producer_price_usd_per_kg:.2f} to ${worst.target_price_usd_per_kg:.2f}/kg. The "
+        f"{'model' if 'Model' in preds else 'trend'} predicted ${predicted[worst.name]:.2f}.",
+        signed_pct(move), f"{worst.country} grower price, {int(worst.target_year)}", "FAOSTAT"))
     s.limitations += [
         f"Only {int(df.y.notna().sum())} training rows from {df.m49.nunique()} countries and {len(preds)} test "
         f"predictions, all in {years}: the methods differ by at most ${mae.max() - mae.min():.2f}/kg, "

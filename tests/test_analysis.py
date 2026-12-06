@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 from src.analysis import q1_supply, q2_demand, q3_prices, q4_prediction
-from src.analysis.summary import pct_change_at
+from src.analysis.summary import change_words, pct_change_at
 
 
 def price_features(seed: int = 0) -> pd.DataFrame:
@@ -64,12 +64,14 @@ class WeatherShockTest(unittest.TestCase):
         ws["production_mt"] = ws.us_production_mt + ws.iran_production_mt + ws.turkiye_production_mt
         ws["available_supply_mt"] = ws.production_mt * 1.2
         ws["stocks_to_use_pct"] = [20.0, 22.0]
-        shocks = pd.DataFrame({"year": [2018], "m49": ["364"], "name": ["Iran"]})
+        shocks = pd.DataFrame({"year": [2018], "m49": ["364"], "name": ["Iran"], "category": ["weather"],
+                               "event": ["Spring frost"], "source_name": ["News"],
+                               "source_url": ["https://example.org/frost"]})
 
         row = q1_supply.shock_table(ws, shocks).iloc[0]
 
         self.assertAlmostEqual(row["Own crop (%)"], -50.0)
-        self.assertAlmostEqual(row["Loss offset by other producers (%)"], 150.0)
+        self.assertAlmostEqual(row[q1_supply.OFFSET], 150.0)
         self.assertAlmostEqual(row["World production (%)"], 8.3)
 
     def test_receipts_compare_the_same_month_a_year_earlier(self):
@@ -124,3 +126,26 @@ class ChangeAtYearTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class InsightTest(unittest.TestCase):
+    """Insights are read as text, next to the KPI cards, so they must add to the cards and read as sentences."""
+
+    def setUp(self):
+        self.summary = q4_prediction.summarize(q4_prediction.prepare(price_features()))
+
+    def test_insights_do_not_repeat_the_kpi_numbers(self):
+        kpi_values = {kpi.value for kpi in self.summary.kpis}
+        self.assertTrue(self.summary.insights)
+        for insight in self.summary.insights:
+            self.assertNotIn(insight.value, kpi_values, insight.title)
+
+    def test_insights_are_complete_sentences(self):
+        for insight in self.summary.insights:
+            self.assertTrue(insight.text[0].isupper() or insight.text[0].isdigit(), insight.text)
+            self.assertTrue(insight.text.endswith((".", "\u201d")), insight.text)
+
+    def test_a_change_that_rounds_to_zero_reads_as_flat(self):
+        self.assertEqual(change_words(0.3), "was flat")
+        self.assertEqual(change_words(-4.4), "fell 4%")
+        self.assertEqual(change_words(12.0), "rose 12%")

@@ -7,7 +7,7 @@ lined up with the outside events in serving.market_events that fall in the same 
 
 import pandas as pd
 
-from src.analysis.summary import Summary, kt, pct, possessive, signed_pct
+from src.analysis.summary import Insight, Kpi, Summary, change_words, kt, pct, possessive, signed_pct
 
 WINDOW = 3          # years averaged at each end of a trade comparison
 TOP_JUMPS = 3       # consumption jumps that count as the largest of the period
@@ -82,31 +82,49 @@ def summarize(ws: pd.DataFrame, wt: pd.DataFrame, im: pd.DataFrame, events: pd.D
     losers, gainers = shift.head(2), shift.tail(TOP_MOVERS).iloc[::-1]
     s = Summary(headline=_headline(ws, cagr, top_jumps, policy, shift, before, after))
 
-    for row in jumps.itertuples():
-        rank = f", the {RANK_WORDS[row.rank]} rise of {len(ws) - 1} years" if row.rank in RANK_WORDS else ""
-        s.findings.append(f"{row.market_year}: consumption {signed_pct(row.consumption_pct)}{rank}, the year of "
-                          f"{row.label}.")
-    s.findings.append(f"Re-export share of world exports: {reexport[before]:.0f}% in {_window_label(before)}, "
-                      f"{reexport[after]:.0f}% in {_window_label(after)}. The biggest drops in imports were "
-                      + ", ".join(f"{name} ({kt(row.change)})" for name, row in losers.iterrows())
-                      + "; the biggest gains " + ", ".join(f"{name} (+{kt(row.change)})"
-                                                           for name, row in gainers.iterrows()) + ".")
+    # Events behind the two largest jumps are in the KPIs. The rest are measured where they happened: a
+    # country's event on that country's imports, a world event on world consumption.
+    in_kpis = set(top_jumps.head(2).year)
+    quoted = []  # events the insights quote, so their sources are cited
     importer_events = events[(events.category == "consumer") & events.m49.notna() & events.year.isin(im.year)]
     for event in importer_events.itertuples():
         country = im[im.m49 == event.m49].set_index("year")
         series = country.import_mt
-        if (event.year in series.index and event.year - 1 in series.index
+        if (event.year - 1 in series.index and series.idxmax() == event.year
                 and country.share_of_world_imports[event.year] >= MIN_IMPORT_SHARE):
-            record = " a record," if series.idxmax() == event.year else ""
-            s.findings.append(f"{event.name} imported{record} {kt(series[event.year])} in {event.year} "
-                              f"({signed_pct(pct(series[event.year], series[event.year - 1]))}), the year of "
-                              f"{event.label}.")
+            change = pct(series[event.year], series[event.year - 1])
+            quoted.append(event.Index)
+            s.insights.append(Insight(
+                f"{event.name} imported a record in {event.year}",
+                f"{event.name} imported {kt(series[event.year])} of in-shell pistachios in {event.year}, the most "
+                f"in any year since {int(im.year.min())} and {abs(change):.0f}% {'more' if change > 0 else 'less'} "
+                f"than in {event.year - 1}. {event.source_name} reported that year: \u201c{event.event}.\u201d",
+                kt(series[event.year]), f"{possessive(event.name)} imports, {event.year}", "FAOSTAT"))
+    yoy = ws.set_index("market_year_start").consumption_yoy_pct
+    for event in jumps[jumps.m49.isna() & ~jumps.year.isin(in_kpis)].itertuples():
+        previous = ws.set_index("market_year_start").market_year.get(event.year - 1)
+        before_text = (f"That came after consumption {change_words(yoy[event.year - 1])} in {previous}. "
+                       if pd.notna(yoy.get(event.year - 1)) else "")
+        quoted.append(event.Index)
+        s.insights.append(Insight(
+            f"World consumption {change_words(event.consumption_pct)} in {event.market_year}",
+            f"{before_text}{event.source_name} reported that year: \u201c{event.event}.\u201d",
+            signed_pct(event.consumption_pct), f"World consumption, {event.market_year}", "USDA PSD"))
     peak = wt.loc[wt.iran_share.idxmax()]
     t1 = wt.iloc[-1]
-    s.findings.append(f"Producer exports: Iran's share fell from {peak.iran_share * 100:.0f}% ({int(peak.year)}) to "
-                      f"{t1.iran_share * 100:.0f}% ({int(t1.year)}); the US share rose from {peak.us_share * 100:.0f}% "
-                      f"to {t1.us_share * 100:.0f}%. Importing countries grew from {int(wt.iloc[0].importer_count)} "
-                      f"({int(wt.iloc[0].year)}) to {int(t1.importer_count)}.")
+    s.insights.append(Insight(
+        "The United States replaced Iran as the main exporter" if t1.us_share > t1.iran_share
+        else "Iran's share of producer exports has fallen",
+        f"In {int(peak.year)}, Iran shipped {peak.iran_share * 100:.0f}% of producer exports and the United States "
+        f"{peak.us_share * 100:.0f}%. By {int(t1.year)}, Iran's share was {t1.iran_share * 100:.0f}% and the US "
+        f"share {t1.us_share * 100:.0f}%.",
+        f"{peak.us_share * 100:.0f}% → {t1.us_share * 100:.0f}%",
+        f"US share of producer exports, {int(peak.year)}-{int(t1.year)}", "FAOSTAT"))
+    s.insights.append(Insight(
+        "Pistachios now reach more countries",
+        f"{int(wt.iloc[0].importer_count)} countries imported pistachios in {int(wt.iloc[0].year)}; by "
+        f"{int(t1.year)}, {int(t1.importer_count)} did.",
+        f"{int(wt.iloc[0].importer_count)} → {int(t1.importer_count)}", "Importing countries", "FAOSTAT"))
 
     s.limitations += [
         f"Consumption covers PSD market years {first.market_year} to {last.market_year}; trade covers FAOSTAT "
@@ -120,8 +138,23 @@ def summarize(ws: pd.DataFrame, wt: pd.DataFrame, im: pd.DataFrame, events: pd.D
     table.columns = ["Importer", f"Avg imports {_window_label(before)} (t)", f"Avg imports {_window_label(after)} (t)",
                      "Change (t)"]
     s.tables[IMPORTER_TABLE] = table.round(0)
+    for row in range(len(table)):
+        s.emphasize(IMPORTER_TABLE, row, "Change (t)", "shock" if row < len(losers) else "answer")
+
+    s.kpis = [Kpi(f"×{last.domestic_consumption_mt / first.domestic_consumption_mt:.1f}",
+                  f"World consumption, {first.market_year} to {last.market_year}",
+                  f"{cagr * 100:+.1f}% a year (USDA PSD)", "answer")]
+    s.kpis += [Kpi(signed_pct(row.consumption_pct), f"Consumption, {row.market_year}",
+                   f"{RANK_WORDS[row.rank].capitalize()} yearly rise; {row.label}", "shock")
+               for row in top_jumps.head(2).itertuples()]
+    s.kpis.append(Kpi(f"{reexport[before]:.0f}% → {reexport[after]:.0f}%", "Re-exports' share of world exports",
+                      f"{_window_label(before)} vs {_window_label(after)} averages (FAOSTAT)", "answer"))
+    s.implication = (f"Demand has grown in bursts that line up with consumer trends, and the main buyers are now end "
+                     f"markets such as {', '.join(gainers.index[:-1])} and {gainers.index[-1]} rather than re-export "
+                     f"hubs. One market's trade policy redirected these flows within a few years, so a seller's "
+                     f"exposure follows import policy as much as consumer demand.")
     cited = events[events.year.isin(top_jumps.year) & (events.category == "consumer")]
-    s.cite(pd.concat([policy, cited, importer_events]).drop_duplicates())
+    s.cite(pd.concat([policy, cited, events.loc[quoted]]).drop_duplicates())
     s.metrics.update(consumption_cagr=cagr * 100, latest_trade_year=int(t1.year),
                      reexport_before=reexport[before], reexport_after=reexport[after])
     return s
@@ -137,11 +170,17 @@ def summarize_us_shipments(shipments: pd.DataFrame, destinations: pd.DataFrame) 
     top = (in_crop[in_crop.destination_type == "country"].groupby("acp_destination").quantity_mt.sum()
            .nlargest(5))
     s = Summary(headline=f"US shipments, crop year {crop_year} through {latest}")
-    s.findings.append(
-        f"Crop year to date: {by_flow.get('export', 0):,.0f} t exported and {by_flow.get('domestic', 0):,.0f} t "
-        f"shipped domestically (product weight; kernels not converted to in-shell).")
-    s.findings.append("Top export destinations this crop year: " + ", ".join(
-        f"{name} ({mt:,.0f} t)" for name, mt in top.items()) + ".")
-    s.metrics.update(latest_month=latest, export_ytd=by_flow.get("export", 0),
-                     domestic_ytd=by_flow.get("domestic", 0))
+    exported, domestic = by_flow.get("export", 0), by_flow.get("domestic", 0)
+    export_share = 100 * exported / (exported + domestic) if exported + domestic else float("nan")
+    s.insights = [
+        Insight("Most US shipments go abroad" if export_share > 50 else "Most US shipments stay at home",
+                f"In crop year {crop_year} through {latest}, US handlers shipped {exported:,.0f} t abroad "
+                f"and {domestic:,.0f} t within the United States (product weight; kernels not converted to "
+                f"in-shell).", f"{export_share:.0f}%", "of shipments exported", "ACP"),
+        Insight(f"{top.index[0]} is the largest export market so far",
+                "The five largest destinations this crop year are "
+                + ", ".join(f"{name} ({mt:,.0f} t)" for name, mt in top.items()) + ".",
+                f"{top.iloc[0]:,.0f} t", f"Shipped to {top.index[0]}", "ACP"),
+    ]
+    s.metrics.update(latest_month=latest, export_ytd=exported, domestic_ytd=domestic)
     return s
