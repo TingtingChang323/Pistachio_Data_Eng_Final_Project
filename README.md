@@ -237,11 +237,14 @@ Pistachio_Data_Eng_Final_Project/
 │   ├── serving/             # One file per serving table (stage: serving)
 │   ├── quality_checks/      # acp_checks.sql, serving_checks.sql (stage: checks)
 │   └── pipeline_metadata/   # Coverage, snapshots, row counts for the app and report
+├── .streamlit/config.toml   # app theme: pistachio colors and fonts
 ├── app/                 # Streamlit app (display only)
 │   ├── streamlit_app.py     # entry point: navigation and sidebar
 │   ├── db.py                # cached reads, serving-table check, live data checks
 │   ├── charts.py            # Altair chart helpers and colors
 │   ├── components.py        # page sections shared by the Q1-Q4 views
+│   ├── theme.py, style.css  # page styling, photo banners and their credits
+│   ├── assets/              # banner photos (public domain / CC) and icons
 │   └── views/               # overview, q1-q4 pages, reports, data explorer
 ├── src/
 │   ├── common/          # Shared by every dataset
@@ -263,8 +266,10 @@ Pistachio_Data_Eng_Final_Project/
 │   │   └── build.py         # rebuild the serving tables from sql/serving/
 │   └── analysis/        # Q1-Q4 results from the serving tables (pandas, no Streamlit)
 │       ├── loaders.py       # the only module that reads the database
-│       ├── summary.py       # Summary (headline, findings, limitations, sources) and formatters
+│       ├── summary.py       # Summary (headline, KPIs, key insights, limitations, sources) and formatters
 │       ├── q1_supply.py … q4_prediction.py
+│       ├── figures.py       # key charts shared by the app and the report
+│       ├── palette.py       # pistachio color palette
 │       └── report.py        # downloadable Markdown / HTML report
 ├── tests/
 │   └── test_analysis.py # rules behind the Q1-Q4 answers (unittest)
