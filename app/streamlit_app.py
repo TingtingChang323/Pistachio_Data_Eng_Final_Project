@@ -27,7 +27,7 @@ pages = {
     ],
     "Outputs": [
         st.Page("views/reports.py", title="Live reports"),
-        st.Page("views/pipeline_status.py", title="Pipeline status"),
+        st.Page("views/data_explorer.py", title="Data explorer"),
     ],
 }
 page = st.navigation(pages)

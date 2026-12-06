@@ -1,4 +1,4 @@
-"""Read serving tables and sql/pipeline_metadata/ results as DataFrames.
+"""Read serving tables, sql/pipeline_metadata/ results and data/quality/ logs as DataFrames.
 
 Reads go through query_df by default. The app calls use_reader() to swap in a cached
 reader, so every page shares one cache without this package depending on Streamlit.
@@ -12,6 +12,14 @@ from src.common.database import query_df
 from src.common.settings import REPO_ROOT
 
 METADATA_DIR = REPO_ROOT / "sql" / "pipeline_metadata"
+QUALITY_DIR = REPO_ROOT / "data" / "quality"
+
+# One shape for every quality log. ACP keys its log by report month and names some columns
+# differently (see src/acp/clean.py); the download-dated datasets use src/common/quality_log.py.
+QUALITY_COLUMNS = ["dataset", "batch", "phase", "table", "check", "status", "severity", "records",
+                   "decision", "example"]
+QUALITY_COLUMN_RENAMES = {"retrieved_on": "batch", "report_month": "batch", "check_name": "check",
+                          "count": "records", "observed_count": "records"}
 
 SHORT_NAMES = {
     "United States of America": "United States",
@@ -53,6 +61,25 @@ def table(name: str, order_by: str | None = None) -> pd.DataFrame:
     """Every row of serving.<name>."""
     order = f" ORDER BY {order_by}" if order_by else ""
     return read_sql(f"SELECT * FROM serving.{name}{order}")
+
+
+def _quote_identifier(name: str) -> str:
+    """Quote a schema or table name so SQL reads it literally."""
+    return '"' + name.replace('"', '""') + '"'
+
+
+def sample_rows(schema: str, table_name: str, limit: int = 10) -> pd.DataFrame:
+    """The first rows of any table, exactly as stored."""
+    return read_sql(f"SELECT * FROM {_quote_identifier(schema)}.{_quote_identifier(table_name)} "
+                    f"LIMIT {int(limit)}")
+
+
+def quality_findings() -> pd.DataFrame:
+    """Every dataset's data/quality/<dataset>/quality_log.csv, one row per check and batch."""
+    logs = [pd.read_csv(path).rename(columns=QUALITY_COLUMN_RENAMES)
+            .assign(dataset=path.parent.name).reindex(columns=QUALITY_COLUMNS)
+            for path in sorted(QUALITY_DIR.glob("*/quality_log.csv"))]
+    return pd.concat(logs, ignore_index=True)
 
 
 def world_supply(start: int | None = None, end: int | None = None) -> pd.DataFrame:

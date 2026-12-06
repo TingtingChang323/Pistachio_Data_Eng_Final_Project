@@ -1,4 +1,4 @@
--- Row count of every table in the raw, clean and serving schemas (Pipeline status page).
+-- Row count of every table in the raw, clean and serving schemas (Data explorer, Layers tab).
 SELECT CASE t.table_schema WHEN 'raw' THEN 'bronze (raw)' WHEN 'clean' THEN 'silver (clean)'
             ELSE 'gold (serving)' END AS layer,
        t.table_schema || '.' || t.table_name AS table_name,

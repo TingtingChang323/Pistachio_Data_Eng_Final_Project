@@ -190,8 +190,8 @@ psql -X -v ON_ERROR_STOP=1 -f sql/quality_checks/serving_checks.sql     # every 
 ## Explore the Data (Web App)
 
 A Streamlit app reads the serving tables live: one page per research question (Q1-Q4),
-downloadable reports recomputed from the current data, and a pipeline status page that
-shows each layer's tables and runs the checks.
+downloadable reports recomputed from the current data, and a data explorer that shows
+each layer's tables, sample rows, quality findings, and the live checks.
 
 ```bash
 conda activate pistachio
@@ -239,7 +239,7 @@ Pistachio_Data_Eng_Final_Project/
 │   ├── streamlit_app.py     # entry point: navigation and sidebar
 │   ├── db.py                # cached reads, serving-table check, live data checks
 │   ├── charts.py            # Altair chart helpers and colors
-│   └── views/               # overview, q1-q4 pages, reports, pipeline status
+│   └── views/               # overview, q1-q4 pages, reports, data explorer
 ├── src/
 │   ├── common/          # Shared by every dataset
 │   │   ├── settings.py      # REPO_ROOT, S3 bucket and region

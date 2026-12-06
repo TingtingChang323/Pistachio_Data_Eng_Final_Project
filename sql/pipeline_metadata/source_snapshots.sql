@@ -1,4 +1,4 @@
--- Every loaded source snapshot and its download date (Pipeline status page).
+-- Every loaded source snapshot and its download date (Data explorer, Layers tab).
 SELECT 'USDA PSD' AS dataset, snapshot_id, manifest ->> 'retrieved_on' AS retrieved_on
 FROM raw.usda_psd_snapshots
 UNION ALL SELECT 'FAOSTAT trade', snapshot_id, manifest ->> 'retrieved_on' FROM raw.fao_trade_snapshots
