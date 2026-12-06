@@ -2,7 +2,7 @@
 
     streamlit run app/streamlit_app.py
 
-Reads PostgreSQL through psql using the PG* environment variables (see README).
+Reads PostgreSQL through psql using .env or the PG* environment variables (see README).
 """
 
 import sys

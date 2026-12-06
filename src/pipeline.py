@@ -28,7 +28,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from src.acp.config import REPORT_URLS
-from src.common.database import query
+from src.common.database import environment, query
 from src.common.settings import REPO_ROOT
 
 DATASETS = ("acp", "usda_psd", "fao_trade", "fao_prices")
@@ -147,7 +147,7 @@ def main() -> None:
             if step.run:
                 step.run()
             else:
-                subprocess.run(step.command, cwd=REPO_ROOT, check=True)
+                subprocess.run(step.command, cwd=REPO_ROOT, env=environment(), check=True)
         except (subprocess.CalledProcessError, RuntimeError) as error:
             sys.exit(f"\nPipeline stopped at step {number}/{len(steps)} ({step.name}): {error}")
         timings.append((step.name, time.monotonic() - started))
