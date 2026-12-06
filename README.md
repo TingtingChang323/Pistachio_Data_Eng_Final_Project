@@ -1,5 +1,29 @@
 # Pistachio Data Engineering
 
+A pipeline that loads four pistachio market sources into PostgreSQL and serves them for
+four research questions, with a web app to explore the results.
+
+| Source | Content | Coverage |
+| --- | --- | --- |
+| ACP | US industry monthly inventory and shipment reports (PDF) | 2025-09 to 2026-10 |
+| USDA PSD | Production, supply, and distribution by country | 2013/14 to 2025/26 |
+| FAOSTAT trade | Bilateral in-shell pistachio trade | 2000 to 2024 |
+| FAOSTAT prices | Producer (farm-gate) prices | 2011 to 2024 |
+
+Data moves through medallion layers, one schema each: source files and manifests, then
+`raw` (bronze, cells as printed), `clean` (silver, validated per source), and `serving`
+(gold, joined on one country key and shaped for the questions).
+
+| Question | Gold tables |
+| --- | --- |
+| Q1 Supply: did weak harvests lead to tighter global supplies? | `world_supply_year`, `supply_balance`, `us_inventory_monthly` |
+| Q2 Demand: how have consumption and trade patterns changed? | `world_supply_year`, `importer_year`, `world_trade_year`, `us_shipments_monthly`, `us_export_destinations_monthly` |
+| Q3 Markets and prices: how do trade volumes relate to unit values and producer prices? | `world_trade_year`, `exporter_year` |
+| Q4 Prediction: can harvest, stocks, and export demand predict next-year producer prices? | `price_model_features` |
+
+See the [serving data dictionary](docs/serving_data_dictionary.md) for the layers, every
+gold table, and the checks, and [the web app guide](docs/web_app.md) for the app.
+
 ## Setup (macOS)
 
 ```bash
@@ -26,8 +50,8 @@ For another PostgreSQL server, set `PGHOST`, `PGPORT`, `PGUSER`, and `PGDATABASE
 
 The team shares one PostgreSQL 17 database on Amazon RDS. It holds
 the `raw`, `clean`, and `serving` schemas. The pipeline runs as `postgres` and
-writes `raw` and `clean`. Teammates connect as `team`, which can read all three
-schemas and create tables in `serving`. Ask the database owner for the password.
+writes all three. Teammates connect as `team`, which can read all three schemas,
+create their own tables in `serving`, run the checks, and run the web app. Ask the database owner for the password.
 
 1. Download the RDS certificate bundle once:
 
@@ -69,12 +93,13 @@ Every step reruns safely, so running it again after a fix is fine.
 ```bash
 python -m src.pipeline --dry-run                       # list the steps
 python -m src.pipeline                                 # run everything
-python -m src.pipeline --stages serving checks         # rebuild gold only (works as `team`)
+python -m src.pipeline --stages serving checks         # rebuild gold only
 python -m src.pipeline --datasets acp --acp-months 2026-10 --stages extract ingestion clean
 ```
 
 - **Source files** Extract needs the raw files under `data/raw/` (ACP PDFs download on demand).
-- **Permissions** Writing `raw` and `clean` needs the `postgres` user.
+- **Permissions** Writing `raw`, `clean`, and the existing `serving` tables needs `postgres`, which owns them. `team` can run `--stages checks`.
+- **Checks** The `checks` stage runs `sql/acp_checks.sql` and `sql/serving/checks.sql` and fails the run on any mismatch.
 - **Options** `--setup` also creates the raw and clean tables; `--upload-s3` and `--export-csv` pass through to every extract and clean.
 - **ACP months** Default is every month in `REPORT_URLS` in `src/acp/config.py`.
 
@@ -159,7 +184,8 @@ See the [FAOSTAT producer prices data dictionary](docs/fao_prices_data_dictionar
 Run after the four datasets are loaded. Each table in the `serving` schema is
 defined in `sql/serving/<table>.sql`, whose header states its grain, units, and
 rules. The build runs the files in dependency order, one transaction each, and
-stops at the first failure.
+stops at the first failure. Rebuilding needs `postgres`, which owns the tables.
+The [serving data dictionary](docs/serving_data_dictionary.md) describes every table and check.
 
 ```bash
 python -m src.serving.build                              # every table
@@ -192,10 +218,15 @@ python -m pip install -r requirements.txt
 streamlit run app/streamlit_app.py        # opens http://localhost:8501
 ```
 
-- **Connection** Set the same `PG*` variables as for the pipeline; `team` is enough.
+- **Connection** Set the same `PG*` variables as for the pipeline; `team` is enough. `psql` must be on the `PATH`.
 - **Freshness** Queries are cached for five minutes; **Refresh data** in the sidebar reloads.
 - **Unpublished tables** A serving table defined in `sql/serving/` but not yet built on the
   server is built in a temporary schema for each read, and the sidebar says so.
+- **Pages** Overview; Q1 Supply; Q2 Demand & trade; Q3 Markets & prices; Q4 Price prediction
+  (live backtest against the historical-price baseline); Live reports (Markdown or HTML
+  download); Pipeline status (row counts per layer, checks on demand).
+
+See [the web app guide](docs/web_app.md).
 
 ## Optional S3 Upload
 
@@ -222,15 +253,24 @@ Pistachio_Data_Eng_Final_Project/
 │   ├── acp_data_dictionary.md
 │   ├── usda_psd_data_dictionary.md
 │   ├── fao_trade_data_dictionary.md
-│   └── fao_prices_data_dictionary.md
+│   ├── fao_prices_data_dictionary.md
+│   ├── serving_data_dictionary.md   # layers, gold tables, checks
+│   └── web_app.md                   # the Streamlit app
 ├── sql/
 │   ├── acp.sql
 │   ├── acp_checks.sql
 │   ├── usda_psd.sql
 │   ├── fao_trade.sql
 │   ├── fao_prices.sql
-│   └── serving/         # One file per serving table, plus checks.sql
-├── app/                 # Streamlit app: views/ holds one page per question
+│   └── serving/         # One file per serving table (11), plus checks.sql
+├── app/                 # Streamlit app (read-only)
+│   ├── streamlit_app.py     # entry point: navigation and sidebar
+│   ├── db.py                # live queries through psql, cache, unpublished-table builds
+│   ├── analysis.py          # Q1-Q3 findings
+│   ├── model.py             # Q4 models and backtest
+│   ├── report.py            # report builder (Markdown, HTML)
+│   ├── charts.py            # chart helpers and palette
+│   └── views/               # one file per page
 ├── src/
 │   ├── common/          # Shared by every dataset
 │   │   ├── settings.py      # REPO_ROOT, S3 bucket and region

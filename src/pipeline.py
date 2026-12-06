@@ -12,12 +12,13 @@ Every step reruns safely: loads skip rows already present and clean/serving tabl
 The run stops at the first failing step and exits non-zero.
 
     python -m src.pipeline                                  # everything except setup
-    python -m src.pipeline --stages serving checks          # rebuild gold only (works as `team`)
+    python -m src.pipeline --stages serving checks          # rebuild gold only
     python -m src.pipeline --datasets acp --acp-months 2026-10 --stages extract ingestion clean
     python -m src.pipeline --setup --upload-s3 --export-csv
     python -m src.pipeline --dry-run                        # print the steps without running them
 
-Writing raw and clean tables needs the `postgres` user; `team` can run serving and checks.
+Writing raw, clean, and the existing serving tables needs `postgres`, which owns them; `team` can run
+`--stages checks` (read-only).
 """
 
 import argparse
