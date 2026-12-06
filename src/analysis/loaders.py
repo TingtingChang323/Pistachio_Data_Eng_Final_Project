@@ -111,6 +111,14 @@ def price_model_features() -> pd.DataFrame:
     return table("price_model_features", "m49, feature_year")
 
 
+def market_events() -> pd.DataFrame:
+    """Outside events (weather, policy, consumer) with a display name for the country, if any."""
+    events = read_sql("SELECT e.*, d.country_name FROM serving.market_events AS e "
+                      "LEFT JOIN serving.dim_country AS d USING (m49) ORDER BY e.year, e.m49").copy()
+    events["name"] = events.country_name.map(short, na_action="ignore").fillna("World")
+    return events
+
+
 def us_shipments() -> pd.DataFrame:
     return table("us_shipments_monthly", "report_month")
 
