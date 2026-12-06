@@ -2,6 +2,7 @@ import altair as alt
 import streamlit as st
 
 import charts
+import components
 from src.analysis import loaders
 from src.analysis import q4_prediction as model
 
@@ -19,9 +20,10 @@ with st.sidebar:
                       help="Shrinks coefficients toward zero; helps with so few rows.")
     min_train = st.slider("Minimum training rows before the first test year", 6, 24, 12)
 
-st.warning("Ending stocks for market year t close partway into year t + 1, so they are not fully known "
-           "when the price is set. The stocks-to-use features carry that overlap; leave them out for a "
-           "strictly forward-looking test.", icon="⚠️")
+late = [label for label in labels if label in model.LATE_FEATURES]
+if late:
+    st.warning(f"{', '.join(late)}: ending stocks for market year t close partway into year t + 1, so they "
+               "are not fully known when the price is set.", icon="⚠️")
 
 preds, scores, coefs, forecasts = model.evaluate(df, labels, ridge, min_train)
 if preds.empty:
@@ -32,19 +34,13 @@ st.subheader("Backtest (expanding window)")
 st.caption(f"{len(preds)} out-of-sample predictions, test years {int(preds.feature_year.min())}-"
            f"{int(preds.feature_year.max())} (predicting {int(preds.target_year.min())}-"
            f"{int(preds.target_year.max())} prices). Each prediction uses a model fit only on earlier years.")
-best = scores.sort_values("MAE ($/kg)").iloc[0]
+summary = model.summarize(df, labels, ridge, min_train)
+st.info(summary.headline)
 cols = st.columns(len(scores))
 for c, (_, row) in zip(cols, scores.iterrows()):
     c.metric(row.Method, f"${row['MAE ($/kg)']:.2f}/kg MAE",
              None if row.Method.startswith("Baseline") else f"{row['Skill vs baseline (%)']:+.0f}% vs baseline")
-mae = scores.set_index("Method")["MAE ($/kg)"]
-if "Model" in mae:
-    verdict = "beats" if mae["Model"] < mae["Baseline (no change)"] else "does not beat"
-    st.info(f"With these features the model **{verdict}** the historical-price baseline on mean absolute "
-            f"error (${mae['Model']:.2f} vs ${mae['Baseline (no change)']:.2f}/kg). "
-            f"Lowest error overall: {best.Method}.")
-else:
-    st.info("No features selected: comparing drift-only against the baseline.")
+components.bullet_list(summary.findings)
 st.dataframe(scores.style.format({"MAE ($/kg)": "{:.2f}", "RMSE ($/kg)": "{:.2f}", "MAPE (%)": "{:.1f}",
                                   "Skill vs baseline (%)": "{:+.1f}"}), hide_index=True, width="stretch")
 
@@ -88,5 +84,11 @@ with right:
                                     "Forecast change (%)": "{:+.1f}"}), hide_index=True, width="stretch")
         st.caption("Indicative only: trained on very few rows.")
 
+st.subheader("Error by feature set")
+st.caption("Every feature set is scored on the same out-of-sample predictions.")
+st.dataframe(summary.tables[model.FEATURE_SET_TABLE], hide_index=True, width="stretch")
+
 with st.expander("Feature table"):
     st.dataframe(df, hide_index=True, width="stretch")
+
+components.limitations(summary)

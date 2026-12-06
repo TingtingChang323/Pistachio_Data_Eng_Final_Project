@@ -48,30 +48,25 @@ def build(sections: list[str], features: list[str] | None = None) -> list[tuple[
     if "Q3 · Markets & prices" in sections:
         summaries["Q3 · Markets and prices: how do volumes relate to unit values and producer prices?"] = (
             q3_prices.summarize(wt, loaders.exporter_year()))
+    if "Q4 · Price prediction" in sections:
+        summaries["Q4 · Prediction: can supply and demand predict next-year producer prices?"] = (
+            q4_prediction.summarize(q4_prediction.prepare(loaders.price_model_features()),
+                                    features or q4_prediction.DEFAULT_FEATURES))
+
+    sources = {}
     for title, s in summaries.items():
         blocks.append(("h2", title))
         if s.headline:
             blocks.append(("p", f"**{s.headline}**"))
         blocks += [("li", line) for line in s.findings]
         blocks += [x for name, t in s.tables.items() for x in (("p", f"*{name}*"), ("table", t))]
-
-    if "Q4 · Price prediction" in sections:
-        features = features or q4_prediction.DEFAULT_FEATURES
-        df = q4_prediction.prepare(loaders.price_model_features())
-        preds, scores, coefs, forecasts = q4_prediction.evaluate(df, features)
-        blocks.append(("h2", "Q4 · Prediction: can supply and demand predict next-year producer prices?"))
-        best = scores.sort_values("MAE ($/kg)").iloc[0]
-        blocks.append(("p", f"**Expanding-window backtest on {len(preds)} out-of-sample predictions "
-                            f"(target years {int(preds.target_year.min())}-{int(preds.target_year.max())}). "
-                            f"Best method: {best.Method}, MAE ${best['MAE ($/kg)']:.2f}/kg.**"))
-        blocks.append(("li", "Features: " + ", ".join(features) + "."))
-        blocks.append(("li", "Baseline predicts next year's price equals this year's; 'Drift only' adds the "
-                             "average historical change."))
-        blocks.append(("table", scores.round(2)))
-        if not coefs.empty:
-            blocks += [("p", "*Coefficients (per 1 SD, on log price change)*"), ("table", coefs.round(3))]
-        if not forecasts.empty:
-            blocks += [("p", "*Indicative forecasts*"), ("table", forecasts.round(2))]
+        if s.limitations:
+            blocks.append(("p", "*Limitations*"))
+            blocks += [("li", line) for line in s.limitations]
+        sources.update(s.sources)
+    if sources:
+        blocks.append(("h2", "Sources for outside events"))
+        blocks += [("li", f"{label}: {url}") for label, url in sources.items()]
     return blocks
 
 
