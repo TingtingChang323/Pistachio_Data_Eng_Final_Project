@@ -1,20 +1,19 @@
 import streamlit as st
 
-import analysis
-import db
+from src.analysis import loaders, q1_supply, q2_demand, q3_prices
 
 st.title("Pistachio Market Explorer")
 st.caption("Live from the pipeline's serving tables: USDA PSD, FAOSTAT trade and producer prices, "
            "and ACP monthly reports.")
 
-ws = analysis.world_supply()
-wt = analysis.world_trade()
-im = analysis.importer_year()
-ex = analysis.exporter_year()
-q1 = analysis.q1_supply(ws)
-q2 = analysis.q2_demand(ws, wt, im)
-q3 = analysis.q3_prices(wt, ex)
-us = analysis.us_shipments_summary()
+ws = loaders.world_supply()
+wt = loaders.world_trade()
+im = loaders.importer_year()
+ex = loaders.exporter_year()
+q1 = q1_supply.summarize(ws)
+q2 = q2_demand.summarize(ws, wt, im)
+q3 = q3_prices.summarize(wt, ex)
+us = q2_demand.summarize_us_shipments(loaders.us_shipments(), loaders.us_export_destinations())
 
 last, prev = ws.iloc[-1], ws.iloc[-2]
 t1, t0 = wt.iloc[-1], wt.iloc[-2]
@@ -29,9 +28,9 @@ c[3].metric(f"US exports, crop year to {us.metrics['latest_month']}", f"{us.metr
 
 st.subheader("Answers so far")
 for label, summary, target in [
-    ("Q1 · Supply", q1, "views/supply.py"),
-    ("Q2 · Demand & trade", q2, "views/demand.py"),
-    ("Q3 · Markets & prices", q3, "views/prices.py"),
+    ("Q1 · Supply", q1, "views/q1_supply.py"),
+    ("Q2 · Demand & trade", q2, "views/q2_demand.py"),
+    ("Q3 · Markets & prices", q3, "views/q3_prices.py"),
 ]:
     with st.container(border=True):
         st.markdown(f"**{label}**: {summary.headline}")
@@ -39,16 +38,7 @@ for label, summary, target in [
 with st.container(border=True):
     st.markdown("**Q4 · Price prediction**: compare simple models against the historical-price "
                 "baseline with a live backtest, and pick the features yourself.")
-    st.page_link("views/prediction.py", label="Explore →")
+    st.page_link("views/q4_prediction.py", label="Explore →")
 
 st.subheader("Data coverage")
-coverage = db.sql_frame("""
-    SELECT 'USDA PSD' AS source, min(market_year) || ' to ' || max(market_year) AS coverage,
-           count(*) AS rows FROM serving.supply_balance
-    UNION ALL SELECT 'FAOSTAT trade', min(year) || ' to ' || max(year), count(*) FROM serving.trade_flows
-    UNION ALL SELECT 'FAOSTAT producer prices', min(year) || ' to ' || max(year), count(*)
-           FROM serving.exporter_year WHERE producer_price_usd_per_kg IS NOT NULL
-    UNION ALL SELECT 'ACP monthly reports', min(report_month) || ' to ' || max(report_month), count(*)
-           FROM serving.us_shipments_monthly
-""")
-st.dataframe(coverage, hide_index=True, width="stretch")
+st.dataframe(loaders.read_metadata("source_coverage"), hide_index=True, width="stretch")

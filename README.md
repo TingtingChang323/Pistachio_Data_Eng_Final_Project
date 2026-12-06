@@ -1,5 +1,12 @@
 # Pistachio Data Engineering
 
+## Quick Start
+
+1. [Set up](#setup-macos) PostgreSQL and the Python environment.
+2. Connect to the [shared database](#shared-database-aws-rds), which is already loaded,
+   or load your own with [the pipeline](#run-the-whole-pipeline).
+3. [Open the web app](#explore-the-data-web-app).
+
 ## Setup (macOS)
 
 ```bash
@@ -7,17 +14,16 @@ brew install postgresql@17
 brew services start postgresql@17
 export PATH="$(brew --prefix postgresql@17)/bin:$PATH"
 
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
+conda env create -f environment.yml      # Python 3.12 + requirements.txt
+conda activate pistachio
 
 export PGDATABASE=pistachio
 # First-time setup only, if the database does not already exist:
 # createdb "$PGDATABASE"
-psql -X -v ON_ERROR_STOP=1 -f sql/acp.sql
-psql -X -v ON_ERROR_STOP=1 -f sql/usda_psd.sql
-psql -X -v ON_ERROR_STOP=1 -f sql/fao_trade.sql
-psql -X -v ON_ERROR_STOP=1 -f sql/fao_prices.sql
+psql -X -v ON_ERROR_STOP=1 -f sql/raw_clean/acp.sql
+psql -X -v ON_ERROR_STOP=1 -f sql/raw_clean/usda_psd.sql
+psql -X -v ON_ERROR_STOP=1 -f sql/raw_clean/fao_trade.sql
+psql -X -v ON_ERROR_STOP=1 -f sql/raw_clean/fao_prices.sql
 ```
 
 For another PostgreSQL server, set `PGHOST`, `PGPORT`, `PGUSER`, and `PGDATABASE`. Use `~/.pgpass` for password authentication.
@@ -73,7 +79,7 @@ python -m src.pipeline --stages serving checks         # rebuild gold only (work
 python -m src.pipeline --datasets acp --acp-months 2026-10 --stages extract ingestion clean
 ```
 
-- **Source files** Extract needs the raw files under `data/raw/` (ACP PDFs download on demand).
+- **Source files** Extract needs the raw files under `data/raw/`. They are not in git; download them from S3 ([data/raw/README.md](data/raw/README.md)).
 - **Permissions** Writing `raw` and `clean` needs the `postgres` user.
 - **Options** `--setup` also creates the raw and clean tables; `--upload-s3` and `--export-csv` pass through to every extract and clean.
 - **ACP months** Default is every month in `REPORT_URLS` in `src/acp/config.py`.
@@ -104,7 +110,7 @@ python -m src.acp.clean --report-month 2026-10
   done
   ```
 
-- **Cross-report checks** After loading, run `psql -X -v ON_ERROR_STOP=1 -f sql/acp_checks.sql`.
+- **Cross-report checks** After loading, run `psql -X -v ON_ERROR_STOP=1 -f sql/quality_checks/acp_checks.sql`.
 
 See the [ACP data dictionary](docs/acp_data_dictionary.md).
 
@@ -164,7 +170,7 @@ stops at the first failure.
 ```bash
 python -m src.serving.build                              # every table
 python -m src.serving.build supply_balance               # one or more tables
-psql -X -v ON_ERROR_STOP=1 -f sql/serving/checks.sql     # every check should pass
+psql -X -v ON_ERROR_STOP=1 -f sql/quality_checks/serving_checks.sql     # every check should pass
 ```
 
 | Table | Grain | Source |
@@ -188,14 +194,14 @@ downloadable reports recomputed from the current data, and a pipeline status pag
 shows each layer's tables and runs the checks.
 
 ```bash
-python -m pip install -r requirements.txt
+conda activate pistachio
 streamlit run app/streamlit_app.py        # opens http://localhost:8501
 ```
 
 - **Connection** Set the same `PG*` variables as for the pipeline; `team` is enough.
 - **Freshness** Queries are cached for five minutes; **Refresh data** in the sidebar reloads.
-- **Unpublished tables** A serving table defined in `sql/serving/` but not yet built on the
-  server is built in a temporary schema for each read, and the sidebar says so.
+- **Missing tables** The sidebar names any serving table not built yet; build it with
+  `python -m src.pipeline --stages serving checks`.
 
 ## Optional S3 Upload
 
@@ -217,6 +223,7 @@ To check bucket versioning, run
 Pistachio_Data_Eng_Final_Project/
 ├── .gitignore
 ├── README.md
+├── environment.yml      # conda env `pistachio` (Python 3.12)
 ├── requirements.txt
 ├── docs/
 │   ├── acp_data_dictionary.md
@@ -224,17 +231,19 @@ Pistachio_Data_Eng_Final_Project/
 │   ├── fao_trade_data_dictionary.md
 │   └── fao_prices_data_dictionary.md
 ├── sql/
-│   ├── acp.sql
-│   ├── acp_checks.sql
-│   ├── usda_psd.sql
-│   ├── fao_trade.sql
-│   ├── fao_prices.sql
-│   └── serving/         # One file per serving table, plus checks.sql
-├── app/                 # Streamlit app: views/ holds one page per question
+│   ├── raw_clean/           # Raw and clean tables, one file per dataset (pipeline stage: setup)
+│   ├── serving/             # One file per serving table (stage: serving)
+│   ├── quality_checks/      # acp_checks.sql, serving_checks.sql (stage: checks)
+│   └── pipeline_metadata/   # Coverage, snapshots, row counts for the app and report
+├── app/                 # Streamlit app (display only)
+│   ├── streamlit_app.py     # entry point: navigation and sidebar
+│   ├── db.py                # cached reads, serving-table check, live data checks
+│   ├── charts.py            # Altair chart helpers and colors
+│   └── views/               # overview, q1-q4 pages, reports, pipeline status
 ├── src/
 │   ├── common/          # Shared by every dataset
 │   │   ├── settings.py      # REPO_ROOT, S3 bucket and region
-│   │   ├── database.py      # psql query and JSONB helpers
+│   │   ├── database.py      # psql query, DataFrame and JSONB helpers
 │   │   ├── s3.py            # Upload or verify a raw object
 │   │   ├── files.py         # Atomic manifest writes
 │   │   └── quality_log.py   # Findings log for download-dated sources
@@ -247,14 +256,14 @@ Pistachio_Data_Eng_Final_Project/
 │   ├── usda_psd/
 │   ├── fao_trade/
 │   ├── fao_prices/
-│   └── serving/
-│       └── build.py         # rebuild the serving tables from sql/serving/
-└── data/          # Local data
-    ├── raw/
-    │   ├── acp/
-    │   ├── usda_psd/2026-11-22/psd.xls
-    │   ├── fao_trade/2026-11-23/Trade_DetailedTradeMatrix_E_All_Data_(Normalized).zip
-    │   └── fao_prices/2026-11-23/FAOSTAT_data_en_11-23-2026.csv
+│   ├── serving/
+│   │   └── build.py         # rebuild the serving tables from sql/serving/
+│   └── analysis/        # Q1-Q4 results from the serving tables (pandas, no Streamlit)
+│       ├── loaders.py       # the only module that reads the database
+│       ├── q1_supply.py … q4_prediction.py
+│       └── report.py        # downloadable Markdown / HTML report
+└── data/
+    ├── raw/             # Not in git: source files are in S3 (see raw/README.md)
     ├── extract/
     │   ├── acp/
     │   ├── usda_psd/2026-11-22/manifest.json

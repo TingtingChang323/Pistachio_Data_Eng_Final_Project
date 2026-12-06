@@ -1,6 +1,6 @@
 -- Cross-report consistency checks for the ACP clean tables.
 -- Each report is validated on its own by src/acp/clean.py; these checks compare reports with each other.
--- Read-only. Run: psql -X -v ON_ERROR_STOP=1 -f sql/acp_checks.sql
+-- Read-only. Run: psql -X -v ON_ERROR_STOP=1 -f sql/quality_checks/acp_checks.sql
 -- A check passes when mismatched = 0. Mismatches are listed after the summary.
 
 CREATE TEMP VIEW acp_check_results AS

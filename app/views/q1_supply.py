@@ -2,20 +2,19 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-import analysis
 import charts
-import db
+from src.analysis import loaders, q1_supply
 
 st.title("Q1 · Did weak harvests lead to tighter global supplies?")
 st.caption("World balance from USDA PSD (metric tons, in-shell). Available supply = beginning stocks + "
            "production; imports are left out because at world level they are someone else's exports.")
 
-full = analysis.world_supply()
+full = loaders.world_supply()
 years = full.market_year_start.astype(int).tolist()
 start, end = st.select_slider("Market years", options=years, value=(years[0], years[-1]),
                               format_func=lambda y: f"{y}/{str(y + 1)[2:]}")
 ws = full[(full.market_year_start >= start) & (full.market_year_start <= end)]
-summary = analysis.q1_supply(ws)
+summary = q1_supply.summarize(ws)
 
 st.info(summary.headline)
 c = st.columns(3)
@@ -82,7 +81,7 @@ for line in summary.findings:
     st.markdown(f"- {line}")
 
 st.subheader("US context: ACP monthly inventory")
-inv = db.table("us_inventory_monthly", "report_month")
+inv = loaders.table("us_inventory_monthly", "report_month")
 inv["form"] = inv.product_form.map(charts.FORM_NAMES)
 form_scale = charts.color_scale(list(charts.FORM_NAMES.values()), {})
 left, right = st.columns(2)

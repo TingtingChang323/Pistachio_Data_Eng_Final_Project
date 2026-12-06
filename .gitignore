@@ -5,12 +5,18 @@
 __pycache__/
 .pytest_cache/
 .venv/
-data/raw/
-data/extract/
-data/clean/
-data/quality/
+rubric/
 *.pdf
 *.csv
 *.xlsx
 *.json
 !data/sample/*
+
+# Source files live in S3 (see data/raw/README.md); derived layers are committed.
+data/raw/*
+!data/raw/README.md
+!data/extract/**
+!data/clean/**
+!data/quality/**
+*.lock
+.DS_Store

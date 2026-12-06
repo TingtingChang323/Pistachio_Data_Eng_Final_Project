@@ -1,6 +1,6 @@
 -- Checks for the serving tables. Read-only.
 -- Run after python -m src.serving.build:
---     psql -X -v ON_ERROR_STOP=1 -f sql/serving/checks.sql
+--     psql -X -v ON_ERROR_STOP=1 -f sql/quality_checks/serving_checks.sql
 -- Each check collects its failing rows; it passes when there are none.
 -- The output shows the failure count and up to five examples per check.
 

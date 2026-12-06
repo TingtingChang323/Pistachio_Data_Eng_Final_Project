@@ -17,25 +17,8 @@ CATEGORICAL = [BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED]
 PRODUCER_COLORS = {"United States": BLUE, "Iran": ORANGE, "Türkiye": AQUA, "Other": GRAY}
 GROUP_COLORS = {"High production": BLUE, "Low production": ORANGE}
 
-SHORT_NAMES = {
-    "United States of America": "United States",
-    "Iran (Islamic Republic of)": "Iran",
-    "China, mainland": "China",
-    "China, Hong Kong SAR": "Hong Kong",
-    "Syrian Arab Republic": "Syria",
-    "Viet Nam": "Vietnam",
-    "Russian Federation": "Russia",
-    "United Kingdom of Great Britain and Northern Ireland": "United Kingdom",
-    "Republic of Korea": "South Korea",
-    "Netherlands (Kingdom of the)": "Netherlands",
-}
-
 FORM_NAMES = {"open_inshell": "Open in-shell", "closed_shell": "Closed shell",
               "shelling_stock": "Shelling stock", "kernels": "Kernels"}
-
-
-def short(name: str) -> str:
-    return SHORT_NAMES.get(name, name)
 
 
 def color_scale(names: list[str], fixed: dict[str, str] | None = None) -> alt.Scale:

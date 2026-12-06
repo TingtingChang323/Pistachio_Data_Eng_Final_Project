@@ -1,16 +1,15 @@
 import altair as alt
 import streamlit as st
 
-import analysis
 import charts
-import db
+from src.analysis import loaders, q2_demand
 
 st.title("Q2 · How have consumption and trade patterns changed?")
 
-ws = analysis.world_supply()
-wt = analysis.world_trade()
-im = analysis.importer_year()
-summary = analysis.q2_demand(ws, wt, im)
+ws = loaders.world_supply()
+wt = loaders.world_trade()
+im = loaders.importer_year()
+summary = q2_demand.summarize(ws, wt, im)
 st.info(summary.headline)
 
 tab_world, tab_importers, tab_us = st.tabs(["World consumption & exports", "Importers", "US shipments"])
@@ -22,12 +21,12 @@ with tab_world:
     charts.show(charts.lines(long, "label", "mt", "measure", "World consumption and exports (USDA PSD)",
                              "Metric tons, in-shell", scale=charts.color_scale(["Consumption", "Exports"], {})))
 
-    sb = db.table("supply_balance")
+    sb = loaders.table("supply_balance")
     sb = sb[~sb.is_all_zero]
     top = sb.groupby("analysis_group").domestic_consumption_mt.sum().nlargest(5).index.tolist()
-    sb["group"] = sb.analysis_group.where(sb.analysis_group.isin(top), "Other").map(charts.short)
+    sb["group"] = sb.analysis_group.where(sb.analysis_group.isin(top), "Other").map(loaders.short)
     cons = sb.groupby(["market_year", "group"], as_index=False).domestic_consumption_mt.sum()
-    order = [charts.short(g) for g in top] + ["Other"]
+    order = [loaders.short(g) for g in top] + ["Other"]
     cons["stack_order"] = cons.group.map(order.index)
     charts.show(alt.Chart(cons).mark_bar(stroke="white", strokeWidth=1).encode(
         x=alt.X("market_year:O", title="", axis=alt.Axis(labelAngle=-45)),
@@ -77,10 +76,11 @@ with tab_importers:
     st.table(summary.tables["Top importers, first vs latest year"])
 
 with tab_us:
-    us = analysis.us_shipments_summary()
+    sh = loaders.us_shipments()
+    dest = loaders.us_export_destinations()
+    us = q2_demand.summarize_us_shipments(sh, dest)
     for line in us.findings:
         st.markdown(f"- {line}")
-    sh = db.table("us_shipments_monthly", "report_month")
     sh["form"] = sh.product_form.map(charts.FORM_NAMES)
     flow = st.radio("Flow", ["export", "domestic"], horizontal=True, format_func=str.title)
     monthly = sh[(sh.period_type == "monthly") & (sh.flow == flow)]
@@ -94,7 +94,6 @@ with tab_us:
     ).properties(title=f"US {flow} shipments by product form, monthly", height=340),
         monthly.pivot(index="report_month", columns="form", values="quantity_mt").reset_index())
 
-    dest = db.table("us_export_destinations_monthly", "report_month")
     crop_years = sorted(dest.crop_year.unique(), reverse=True)
     cy = st.selectbox("Crop year", crop_years)
     d = dest[(dest.crop_year == cy)]

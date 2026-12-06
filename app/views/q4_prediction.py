@@ -2,15 +2,15 @@ import altair as alt
 import streamlit as st
 
 import charts
-import db
-import model
+from src.analysis import loaders
+from src.analysis import q4_prediction as model
 
 st.title("Q4 · Can harvest, stocks, and export demand predict next year's producer price?")
 st.caption("One row per producer (United States, Iran, Türkiye) and feature year t, from "
            "`serving.price_model_features`. Target: FAOSTAT producer price in t + 1. Baseline: the price "
            "stays where it was in t.")
 
-df = model.prepare(db.table("price_model_features", "m49, feature_year"))
+df = model.prepare(loaders.price_model_features())
 
 with st.sidebar:
     st.subheader("Model settings")

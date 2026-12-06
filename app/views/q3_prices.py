@@ -1,17 +1,17 @@
 import altair as alt
 import streamlit as st
 
-import analysis
 import charts
+from src.analysis import loaders, q3_prices
 
 st.title("Q3 · How do trade volumes relate to unit values and producer prices?")
 st.caption("FAOSTAT in-shell trade, 2000 to latest year. Unit value = export value / quantity (US$/kg); "
            "producer price = FAOSTAT farm-gate price. The gap covers processing, marketing, freight and "
            "product mix, not profit.")
 
-wt = analysis.world_trade()
-ex = analysis.exporter_year()
-summary = analysis.q3_prices(wt, ex)
+wt = loaders.world_trade()
+ex = loaders.exporter_year()
+summary = q3_prices.summarize(wt, ex)
 st.info(summary.headline)
 
 left, right = st.columns(2)

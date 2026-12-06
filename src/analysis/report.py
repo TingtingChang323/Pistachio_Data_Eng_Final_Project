@@ -5,9 +5,9 @@ from datetime import datetime
 
 import pandas as pd
 
-import analysis
-import db
-import model
+from src.analysis import loaders, q1_supply, q2_demand, q3_prices, q4_prediction
+from src.analysis.summary import Summary
+from src.common.database import connection_label
 
 SECTIONS = ["Q1 · Supply", "Q2 · Demand & trade", "US shipments (ACP)", "Q3 · Markets & prices",
             "Q4 · Price prediction"]
@@ -27,36 +27,27 @@ def _fmt(v) -> str:
     return "" if v is None else str(v)
 
 
-def _provenance() -> pd.DataFrame:
-    return db.sql_frame("""
-        SELECT 'USDA PSD' AS source, max(manifest ->> 'retrieved_on') AS retrieved_on FROM raw.usda_psd_snapshots
-        UNION ALL SELECT 'FAOSTAT trade', max(manifest ->> 'retrieved_on') FROM raw.fao_trade_snapshots
-        UNION ALL SELECT 'FAOSTAT prices', max(manifest ->> 'retrieved_on') FROM raw.fao_prices_snapshots
-        UNION ALL SELECT 'ACP reports', 'through ' || max(report_month) FROM raw.acp_reports
-    """)
-
-
 def build(sections: list[str], features: list[str] | None = None) -> list[tuple[str, object]]:
     """Return report blocks: ('h1'|'h2'|'p'|'li'|'table', content)."""
-    ws, wt = analysis.world_supply(), analysis.world_trade()
+    ws, wt = loaders.world_supply(), loaders.world_trade()
     blocks: list[tuple[str, object]] = [
         ("h1", "Pistachio market report"),
-        ("p", f"Generated {datetime.now():%Y-%m-%d %H:%M} from `{db.connection_label()}`. "
+        ("p", f"Generated {datetime.now():%Y-%m-%d %H:%M} from `{connection_label()}`. "
               "All figures are read live from the serving tables."),
-        ("table", _provenance()),
+        ("table", loaders.read_metadata("source_retrieval_dates")),
     ]
     summaries = {}
     if "Q1 · Supply" in sections:
-        summaries["Q1 · Supply: did weak harvests lead to tighter global supplies?"] = analysis.q1_supply(ws)
+        summaries["Q1 · Supply: did weak harvests lead to tighter global supplies?"] = q1_supply.summarize(ws)
     if "Q2 · Demand & trade" in sections:
-        summaries["Q2 · Demand: how have consumption and trade patterns changed?"] = analysis.q2_demand(
-            ws, wt, analysis.importer_year())
+        summaries["Q2 · Demand: how have consumption and trade patterns changed?"] = q2_demand.summarize(
+            ws, wt, loaders.importer_year())
     if "US shipments (ACP)" in sections:
-        s = analysis.us_shipments_summary()
-        summaries[s.headline] = analysis.Summary(headline="", findings=s.findings)
+        s = q2_demand.summarize_us_shipments(loaders.us_shipments(), loaders.us_export_destinations())
+        summaries[s.headline] = Summary(headline="", findings=s.findings)
     if "Q3 · Markets & prices" in sections:
         summaries["Q3 · Markets and prices: how do volumes relate to unit values and producer prices?"] = (
-            analysis.q3_prices(wt, analysis.exporter_year()))
+            q3_prices.summarize(wt, loaders.exporter_year()))
     for title, s in summaries.items():
         blocks.append(("h2", title))
         if s.headline:
@@ -65,9 +56,9 @@ def build(sections: list[str], features: list[str] | None = None) -> list[tuple[
         blocks += [x for name, t in s.tables.items() for x in (("p", f"*{name}*"), ("table", t))]
 
     if "Q4 · Price prediction" in sections:
-        features = features or model.DEFAULT_FEATURES
-        df = model.prepare(db.table("price_model_features", "m49, feature_year"))
-        preds, scores, coefs, forecasts = model.evaluate(df, features)
+        features = features or q4_prediction.DEFAULT_FEATURES
+        df = q4_prediction.prepare(loaders.price_model_features())
+        preds, scores, coefs, forecasts = q4_prediction.evaluate(df, features)
         blocks.append(("h2", "Q4 · Prediction: can supply and demand predict next-year producer prices?"))
         best = scores.sort_values("MAE ($/kg)").iloc[0]
         blocks.append(("p", f"**Expanding-window backtest on {len(preds)} out-of-sample predictions "
