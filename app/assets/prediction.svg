@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Forecast chart">
+  <rect x="12" y="14" width="72" height="64" rx="8" fill="#FFFFFF" stroke="#E4DCC8" stroke-width="2"/>
+  <path d="M20 62l14-10 12 6 14-16" stroke="#4F7A28" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M60 42l14-10" stroke="#93C572" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="2 6"/>
+  <circle cx="74" cy="32" r="5" fill="#D9A441"/>
+  <path d="M20 70h56" stroke="#E4DCC8" stroke-width="2"/>
+</svg>

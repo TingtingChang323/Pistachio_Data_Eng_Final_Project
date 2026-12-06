@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Cargo ship">
+  <path d="M8 74c8 4 16 4 24 0s16-4 24 0 16 4 24 0 8-2 8-2" stroke="#93C572" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M14 56h68l-9 16H23z" fill="#4F7A28"/>
+  <rect x="24" y="40" width="14" height="16" rx="2" fill="#D9A441"/>
+  <rect x="40" y="40" width="14" height="16" rx="2" fill="#A23E72"/>
+  <rect x="56" y="40" width="14" height="16" rx="2" fill="#93C572"/>
+  <rect x="40" y="26" width="14" height="14" rx="2" fill="#EAD9B5"/>
+</svg>

@@ -13,9 +13,11 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repository root, for `src`
 
 import db  # noqa: E402
+import theme  # noqa: E402
 from src.common.database import connection_label  # noqa: E402
 
 st.set_page_config(page_title="Pistachio Market Explorer", page_icon="🌰", layout="wide")
+theme.apply()
 
 pages = {
     "Overview": [st.Page("views/overview.py", title="Overview", default=True)],
@@ -33,6 +35,8 @@ pages = {
 page = st.navigation(pages)
 
 with st.sidebar:
+    st.html(f'<div class="pst-brand"><img src="{theme.icon("pistachio")}" alt="">'
+            '<span>Pistachio<br>Market Explorer</span></div>')
     st.caption(f"Database: `{connection_label()}`")
     if "loaded_at" not in st.session_state:
         st.session_state.loaded_at = db.loaded_at()

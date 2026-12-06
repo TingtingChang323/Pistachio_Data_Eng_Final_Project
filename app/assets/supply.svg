@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Pistachio tree">
+  <ellipse cx="48" cy="86" rx="30" ry="4" fill="#E4DCC8"/>
+  <rect x="44" y="52" width="8" height="32" rx="3" fill="#8A6A45"/>
+  <circle cx="48" cy="38" r="26" fill="#93C572"/>
+  <circle cx="32" cy="46" r="14" fill="#7FB35F"/>
+  <circle cx="64" cy="46" r="14" fill="#7FB35F"/>
+  <g fill="#EAD9B5" stroke="#C9AE7C" stroke-width="1.5">
+    <ellipse cx="38" cy="32" rx="4" ry="5.5"/><ellipse cx="56" cy="28" rx="4" ry="5.5"/>
+    <ellipse cx="60" cy="46" rx="4" ry="5.5"/><ellipse cx="34" cy="50" rx="4" ry="5.5"/>
+  </g>
+</svg>

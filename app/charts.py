@@ -1,21 +1,19 @@
-"""Chart helpers: one palette, fixed colors per entity, thin marks, tooltips everywhere.
+"""Chart helpers for the detail charts: fixed colors per entity, thin marks, tooltips everywhere.
 
-Colors follow the entity, never its rank: the United States is always slot 1 (blue),
-Iran slot 2 (orange), Türkiye slot 3 (aqua). Everything else is neutral gray, so at most
-three hues are ever on screen together. No chart uses two y-axes.
+Colors come from src/analysis/palette.py and follow the entity, never its rank: producers keep
+their colors on every page, and measure series take MEASURE_COLORS in order, so a measure never
+borrows a producer's color. No chart uses two y-axes. Key charts live in src/analysis/figures.py.
 """
 
 import altair as alt
 import pandas as pd
 import streamlit as st
 
-BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED = (
-    "#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647")
-GRAY = "#9c9c9c"
-CATEGORICAL = [BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED]
+from src.analysis import palette
 
-PRODUCER_COLORS = {"United States": BLUE, "Iran": ORANGE, "Türkiye": AQUA, "Other": GRAY}
-GROUP_COLORS = {"High production": BLUE, "Low production": ORANGE}
+GRAY = palette.CONTEXT_GRAY
+PRODUCER_COLORS = palette.PRODUCER_COLORS
+GROUP_COLORS = {"High production": palette.PISTACHIO_DARK, "Low production": palette.CONTEXT_GRAY}
 
 FORM_NAMES = {"open_inshell": "Open in-shell", "closed_shell": "Closed shell",
               "shelling_stock": "Shelling stock", "kernels": "Kernels"}
@@ -25,7 +23,7 @@ def color_scale(names: list[str], fixed: dict[str, str] | None = None) -> alt.Sc
     """Fixed colors for known entities; the rest take free slots in order, never cycled."""
     fixed = PRODUCER_COLORS if fixed is None else fixed
     taken = set(fixed.values())
-    free = [c for c in CATEGORICAL if c not in taken]
+    free = [c for c in palette.MEASURE_COLORS if c not in taken]
     domain, range_ = [], []
     for name in names:
         domain.append(name)
@@ -78,7 +76,7 @@ def bars(df, x, y, title, y_title, color=None, scale=None, fmt=",.0f", height=32
         chart = chart.encode(color=alt.Color(f"{color}:N", title=legend_title,
                                              scale=scale or color_scale(sorted(df[color].unique()))))
     else:
-        chart = chart.encode(color=alt.value(BLUE))
+        chart = chart.encode(color=alt.value(palette.PISTACHIO_DARK))
     return chart.properties(title=title, height=height)
 
 
@@ -111,8 +109,8 @@ def scatter(df, x, y, color, title, x_title, y_title, label=None, tooltip_fields
 
 
 def show(chart, data: pd.DataFrame | None = None, key: str | None = None) -> None:
-    """Render a chart with the Streamlit theme and an optional table view underneath."""
-    st.altair_chart(chart, width="stretch", theme="streamlit")
+    """Render a chart in the pistachio Altair theme with an optional table view underneath."""
+    st.altair_chart(chart, width="stretch", theme=None)
     if data is not None:
         with st.expander("Table view"):
             st.dataframe(data, width="stretch", hide_index=True, key=key)
