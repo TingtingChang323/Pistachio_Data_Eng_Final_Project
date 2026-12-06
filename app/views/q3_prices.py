@@ -2,6 +2,7 @@ import altair as alt
 import streamlit as st
 
 import charts
+import components
 from src.analysis import loaders, q3_prices
 
 st.title("Q3 · How do trade volumes relate to unit values and producer prices?")
@@ -11,7 +12,7 @@ st.caption("FAOSTAT in-shell trade, 2000 to latest year. Unit value = export val
 
 wt = loaders.world_trade()
 ex = loaders.exporter_year()
-summary = q3_prices.summarize(wt, ex)
+summary = q3_prices.summarize(wt, ex, loaders.market_events())
 st.info(summary.headline)
 
 left, right = st.columns(2)
@@ -67,8 +68,13 @@ if picked:
         sel[["name", "year", "export_mt", "export_kusd", "unit_value_usd_per_kg", "producer_price_usd_per_kg",
              "price_gap_usd_per_kg", "share_of_producer_exports_mt", "source_side", "value_basis"]])
 
+st.subheader("Prices around weather shocks")
+st.caption("Percent change from the year before, for each weather shock in `serving.market_events` "
+           "that falls within the years with FAOSTAT prices.")
+st.dataframe(summary.tables[q3_prices.SHOCK_TABLE], hide_index=True, width="stretch")
+
 st.subheader("Summary statistics")
-st.dataframe(summary.tables["Volume, unit value, and producer price by exporter"], hide_index=True,
-             width="stretch")
-for line in summary.findings:
-    st.markdown(f"- {line}")
+st.caption("Correlations use yearly log changes, so prices that merely trend together do not look linked.")
+st.dataframe(summary.tables[q3_prices.EXPORTER_TABLE], hide_index=True, width="stretch")
+components.bullet_list(summary.findings)
+components.limitations(summary)

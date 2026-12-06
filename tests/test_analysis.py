@@ -11,7 +11,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from src.analysis import q4_prediction
+from src.analysis import q3_prices, q4_prediction
 from src.analysis.summary import pct_change_at
 
 
@@ -52,6 +52,23 @@ class PriceModelTest(unittest.TestCase):
     def test_default_features_are_known_at_harvest_time(self):
         # Stocks-to-use closes partway into the target year; the default model must not use it.
         self.assertFalse(set(q4_prediction.DEFAULT_FEATURES) & set(q4_prediction.LATE_FEATURES))
+
+
+class PriceLinkTest(unittest.TestCase):
+    def test_prices_that_only_share_a_trend_do_not_look_linked(self):
+        # Both prices rise 5% a year, but their yearly wiggles go in opposite directions. Levels
+        # correlate almost perfectly; the Q3 answer must rest on the changes, which do not.
+        years = np.arange(2000, 2020)
+        wiggle = np.where(years % 2 == 0, 0.04, -0.04)
+        frame = pd.DataFrame({"year": years, "export": 5 * np.exp(0.05 * (years - 2000) + wiggle),
+                              "grower": 3 * np.exp(0.05 * (years - 2000) - wiggle)})
+
+        r_levels = frame.export.corr(frame.grower)
+        r_changes, n = q3_prices.change_correlation(frame, "export", "grower")
+
+        self.assertGreater(r_levels, 0.9)
+        self.assertLess(r_changes, 0)
+        self.assertEqual(n, len(years) - 1)
 
 
 class ChangeAtYearTest(unittest.TestCase):

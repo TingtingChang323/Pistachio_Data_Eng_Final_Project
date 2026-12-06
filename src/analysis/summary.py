@@ -32,6 +32,16 @@ def pct_change_at(series: pd.Series, year: int) -> float:
     return pct(series[year], series[year - 1])
 
 
+def signed_pct(value: float) -> str:
+    """A percent change with its sign, e.g. '+57%'; rounds to '0%' rather than '-0%'."""
+    return f"{round(value):+d}%" if round(value) else "0%"
+
+
+def possessive(name: str) -> str:
+    """'Iran' -> "Iran's", 'United States' -> "United States'"."""
+    return f"{name}'" if name.endswith("s") else f"{name}'s"
+
+
 def kt(value) -> str:
     """Format metric tons as thousands, e.g. '1,132k t'."""
     return f"{value / 1000:,.0f}k t"

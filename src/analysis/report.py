@@ -47,7 +47,7 @@ def build(sections: list[str], features: list[str] | None = None) -> list[tuple[
         summaries[s.headline] = Summary(headline="", findings=s.findings)
     if "Q3 · Markets & prices" in sections:
         summaries["Q3 · Markets and prices: how do volumes relate to unit values and producer prices?"] = (
-            q3_prices.summarize(wt, loaders.exporter_year()))
+            q3_prices.summarize(wt, loaders.exporter_year(), loaders.market_events()))
     if "Q4 · Price prediction" in sections:
         summaries["Q4 · Prediction: can supply and demand predict next-year producer prices?"] = (
             q4_prediction.summarize(q4_prediction.prepare(loaders.price_model_features()),
