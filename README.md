@@ -3,8 +3,7 @@
 ## Quick Start
 
 1. [Set up](#setup-macos) PostgreSQL and the Python environment.
-2. Connect to the [shared database](#shared-database-aws-rds), which is already loaded,
-   or load your own with [the pipeline](#run-the-whole-pipeline).
+2. Connect to the [shared database](#shared-database-aws-rds), or load your own with [the pipeline](#run-the-whole-pipeline).
 3. [Open the web app](#explore-the-data-web-app).
 
 ## Setup (macOS)
@@ -18,59 +17,43 @@ conda env create -f environment.yml      # Python 3.12 + requirements.txt
 conda activate pistachio
 
 export PGDATABASE=pistachio
-# First-time setup only, if the database does not already exist:
-# createdb "$PGDATABASE"
+# createdb "$PGDATABASE"                 # first time only
 psql -X -v ON_ERROR_STOP=1 -f sql/raw_clean/acp.sql
 psql -X -v ON_ERROR_STOP=1 -f sql/raw_clean/usda_psd.sql
 psql -X -v ON_ERROR_STOP=1 -f sql/raw_clean/fao_trade.sql
 psql -X -v ON_ERROR_STOP=1 -f sql/raw_clean/fao_prices.sql
 ```
 
-For another PostgreSQL server, set `PGHOST`, `PGPORT`, `PGUSER`, and `PGDATABASE`. Use `~/.pgpass` for password authentication.
+Another server: set `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE`, and keep passwords in `~/.pgpass`.
 
 ## Shared Database (AWS RDS)
 
-The team shares one PostgreSQL 17 database on Amazon RDS. It holds
-the `raw`, `clean`, and `serving` schemas. The pipeline runs as `postgres` and
-writes `raw` and `clean`. Teammates connect as `team`, which can read all three
-schemas and create tables in `serving`. Ask the database owner for the password.
+Teammates read as `team` (password from the database owner); the pipeline writes as `postgres`.
 
-1. Download the RDS certificate bundle once:
+```bash
+# 1. Certificate (once)
+mkdir -p ~/.postgresql
+curl -o ~/.postgresql/rds-global-bundle.pem https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem
 
-   ```bash
-   mkdir -p ~/.postgresql
-   curl -o ~/.postgresql/rds-global-bundle.pem https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem
-   ```
+# 2. Password (once; replace <user> and <password>)
+echo "pistachio-db.cefceqasov05.us-east-1.rds.amazonaws.com:5432:pistachio:<user>:<password>" >> ~/.pgpass
+chmod 600 ~/.pgpass
 
-2. Store your password in `~/.pgpass` (replace `<user>` and `<password>`):
+# 3. Connection (every terminal session)
+export PGHOST="pistachio-db.cefceqasov05.us-east-1.rds.amazonaws.com"
+export PGPORT=5432
+export PGUSER=team
+export PGDATABASE=pistachio
+export PGSSLMODE=verify-full
+export PGSSLROOTCERT="$HOME/.postgresql/rds-global-bundle.pem"
 
-   ```bash
-   echo "pistachio-db.cefceqasov05.us-east-1.rds.amazonaws.com:5432:pistachio:<user>:<password>" >> ~/.pgpass
-   chmod 600 ~/.pgpass
-   ```
-
-3. Point `psql` and the pipeline at RDS in each terminal session (use `postgres`
-   or `team` for `PGUSER`):
-
-   ```bash
-   export PGHOST="pistachio-db.cefceqasov05.us-east-1.rds.amazonaws.com"
-   export PGPORT=5432
-   export PGUSER=team
-   export PGDATABASE=pistachio
-   export PGSSLMODE=verify-full
-   export PGSSLROOTCERT="$HOME/.postgresql/rds-global-bundle.pem"
-   ```
-
-4. Test the connection with `psql -c "select current_user;"`.
-
-To switch back to a local database, run
-`unset PGHOST PGPORT PGUSER PGSSLMODE PGSSLROOTCERT`.
+psql -c "select current_user;"                           # test
+unset PGHOST PGPORT PGUSER PGSSLMODE PGSSLROOTCERT       # back to local
+```
 
 ## Run the Whole Pipeline
 
-One command runs every dataset through extract, ingestion, and clean, then rebuilds the
-serving tables and runs every check. It stops at the first failure and exits non-zero.
-Every step reruns safely, so running it again after a fix is fine.
+Extract, ingestion, clean, serving and checks in one command; stops at the first failure and is safe to rerun.
 
 ```bash
 python -m src.pipeline --dry-run                       # list the steps
@@ -79,93 +62,38 @@ python -m src.pipeline --stages serving checks         # rebuild gold only (work
 python -m src.pipeline --datasets acp --acp-months 2026-10 --stages extract ingestion clean
 ```
 
-- **Source files** Extract needs the raw files under `data/raw/`. They are not in git; download them from S3 ([data/raw/README.md](data/raw/README.md)).
-- **Permissions** Writing `raw` and `clean` needs the `postgres` user.
-- **Options** `--setup` also creates the raw and clean tables; `--upload-s3` and `--export-csv` pass through to every extract and clean.
-- **ACP months** Default is every month in `REPORT_URLS` in `src/acp/config.py`.
+- **Source files** Not in git; download from S3 ([data/raw/README.md](data/raw/README.md)).
+- **Permissions** Writing `raw` and `clean` needs `postgres`.
+- **Options** `--setup` creates the raw and clean tables; `--upload-s3` and `--export-csv` pass through.
+- **ACP months** Default: every month in `REPORT_URLS` (`src/acp/config.py`).
 
-The per-dataset commands below run one stage at a time.
+## Run One Dataset
 
-## Run ACP Dataset
-
-Run from the repository root. Report months and their PDF links are listed in
-`REPORT_URLS` in `src/acp/config.py`; add a line there for each new month.
-Extract downloads the PDF to `data/raw/acp/YYYY-MM/` when it is missing.
-The default month is `REPORT_MONTH` in the same file.
+Each dataset runs extract, ingestion and clean from the repository root; add `--export-csv` to clean for a CSV.
 
 ```bash
-python -m src.acp.extract --report-month 2026-10 &&
-python -m src.acp.ingestion --report-month 2026-10 &&
-python -m src.acp.clean --report-month 2026-10
+python -m src.usda_psd.extract && python -m src.usda_psd.ingestion && python -m src.usda_psd.clean
+python -m src.fao_trade.extract && python -m src.fao_trade.ingestion && python -m src.fao_trade.clean
+python -m src.fao_prices.extract && python -m src.fao_prices.ingestion && python -m src.fao_prices.clean
+
+for month in 2025-09 2025-10 2025-11; do                 # ACP, one month at a time
+  python -m src.acp.extract --report-month "$month" &&
+  python -m src.acp.ingestion --report-month "$month" &&
+  python -m src.acp.clean --report-month "$month" || break
+done
+psql -X -v ON_ERROR_STOP=1 -f sql/quality_checks/acp_checks.sql   # ACP cross-report checks
 ```
 
-- **CSV export** Add `--export-csv` to the clean command.
-- **Several months** Run the three commands for each month in order. The loop stops at the first failure.
-
-  ```bash
-  for month in 2025-09 2025-10 2025-11; do
-    python -m src.acp.extract --report-month "$month" --upload-s3 &&
-    python -m src.acp.ingestion --report-month "$month" &&
-    python -m src.acp.clean --report-month "$month" --export-csv || break
-  done
-  ```
-
-- **Cross-report checks** After loading, run `psql -X -v ON_ERROR_STOP=1 -f sql/quality_checks/acp_checks.sql`.
-
-See the [ACP data dictionary](docs/acp_data_dictionary.md).
-
-## Run USDA PSD Dataset
-
-Run from the repository root. The default download date is `2026-11-22`.
-
-```bash
-python -m src.usda_psd.extract &&
-python -m src.usda_psd.ingestion &&
-python -m src.usda_psd.clean
-```
-
-- **Other dates** Put `psd.xls` in `data/raw/usda_psd/YYYY-MM-DD/` and pass `--retrieved-on YYYY-MM-DD` to each command.
-- **CSV export** Add `--export-csv` to the clean command.
-
-See the [USDA PSD data dictionary](docs/usda_psd_data_dictionary.md).
-
-## Run FAOSTAT Trade Dataset
-
-Run from the repository root. The default download date is `2026-11-23`.
-Keep the archive zipped. Extract scans the 8.5 GB CSV inside it in about a minute.
-
-```bash
-python -m src.fao_trade.extract &&
-python -m src.fao_trade.ingestion &&
-python -m src.fao_trade.clean
-```
-
-- **Other dates** Put the zip in `data/raw/fao_trade/YYYY-MM-DD/` and pass `--retrieved-on YYYY-MM-DD` to each command.
-- **CSV export** Add `--export-csv` to the clean command.
-
-See the [FAOSTAT trade data dictionary](docs/fao_trade_data_dictionary.md).
-
-## Run FAOSTAT Producer Prices Dataset
-
-Run from the repository root. The default download date is `2026-11-23`.
-
-```bash
-python -m src.fao_prices.extract &&
-python -m src.fao_prices.ingestion &&
-python -m src.fao_prices.clean
-```
-
-- **Other dates** Put the CSV in `data/raw/fao_prices/YYYY-MM-DD/`, pass its path to extract, and pass `--retrieved-on YYYY-MM-DD` to each command.
-- **CSV export** Add `--export-csv` to the clean command.
-
-See the [FAOSTAT producer prices data dictionary](docs/fao_prices_data_dictionary.md).
+| Dataset | Default download | Other dates | Data dictionary |
+| --- | --- | --- | --- |
+| ACP | Months in `REPORT_URLS`; extract downloads missing PDFs | `--report-month YYYY-MM` | [acp](docs/acp_data_dictionary.md) |
+| USDA PSD | 2026-11-22 | `psd.xls` in `data/raw/usda_psd/YYYY-MM-DD/`, `--retrieved-on` | [usda_psd](docs/usda_psd_data_dictionary.md) |
+| FAOSTAT trade | 2026-11-23 (keep the zip; extract scans it in ~1 min) | zip in `data/raw/fao_trade/YYYY-MM-DD/`, `--retrieved-on` | [fao_trade](docs/fao_trade_data_dictionary.md) |
+| FAOSTAT prices | 2026-11-23 | CSV path to extract, `--retrieved-on` | [fao_prices](docs/fao_prices_data_dictionary.md) |
 
 ## Build Serving Tables
 
-Run after the four datasets are loaded. Each table in the `serving` schema is
-defined in `sql/serving/<table>.sql`, whose header states its grain, units, and
-rules. The build runs the files in dependency order, one transaction each, and
-stops at the first failure.
+Run after the four datasets load; each `sql/serving/<table>.sql` header states its grain, units and rules.
 
 ```bash
 python -m src.serving.build                              # every table
@@ -186,36 +114,30 @@ psql -X -v ON_ERROR_STOP=1 -f sql/quality_checks/serving_checks.sql     # every 
 | `serving.importer_year` | Importer × calendar year: imports, share, rank, suppliers (Q2) | trade_flows |
 | `serving.world_trade_year` | Calendar year: trade volume, unit values, concentration, producer prices (Q2, Q3) | exporter_year, importer_year |
 | `serving.price_model_features` | Producer × feature year: supply, stocks, exports in t; producer price in t + 1 (Q4) | supply_balance, exporter_year, FAO prices |
+| `serving.market_events` | Outside event (weather, trade policy, consumer trend) × year, with its source (Q1-Q3) | `data/external/market_events.csv` |
 
 ## Explore the Data (Web App)
 
-A Streamlit app reads the serving tables live: one page per research question (Q1-Q4),
-downloadable reports recomputed from the current data, and a data explorer that shows
-each layer's tables, sample rows, quality findings, and the live checks.
+A Streamlit app with one page per question (Q1-Q4), a downloadable live report and a data explorer.
 
 ```bash
 conda activate pistachio
 streamlit run app/streamlit_app.py        # opens http://localhost:8501
+python -m unittest discover tests         # analysis rules, no database needed
 ```
 
-- **Connection** Set the same `PG*` variables as for the pipeline; `team` is enough.
-- **Freshness** Queries are cached for five minutes; **Refresh data** in the sidebar reloads.
-- **Missing tables** The sidebar names any serving table not built yet; build it with
-  `python -m src.pipeline --stages serving checks`.
+- **Connection** Same `PG*` variables as the pipeline; `team` is enough.
+- **Freshness** Cached for five minutes; **Refresh data** in the sidebar reloads.
+- **Missing tables** Listed in the sidebar; build them with `python -m src.pipeline --stages serving checks`.
 
 ## Optional S3 Upload
 
-Set your AWS profile once per terminal session.
+Add `--upload-s3` to any extract; identical objects are skipped, changed ones fail.
 
 ```bash
-export AWS_PROFILE=pistachio
+export AWS_PROFILE=pistachio                                                          # once per session
+aws s3api get-bucket-versioning --bucket pistachio-project --region us-east-1        # check versioning
 ```
-
-Add `--upload-s3` to any dataset's extract command. Reruns skip identical
-objects and fail if an existing key contains different content.
-
-To check bucket versioning, run
-`aws s3api get-bucket-versioning --bucket pistachio-project --region us-east-1`.
 
 ## Layout
 
@@ -235,10 +157,14 @@ Pistachio_Data_Eng_Final_Project/
 │   ├── serving/             # One file per serving table (stage: serving)
 │   ├── quality_checks/      # acp_checks.sql, serving_checks.sql (stage: checks)
 │   └── pipeline_metadata/   # Coverage, snapshots, row counts for the app and report
+├── .streamlit/config.toml   # app theme: pistachio colors and fonts
 ├── app/                 # Streamlit app (display only)
 │   ├── streamlit_app.py     # entry point: navigation and sidebar
 │   ├── db.py                # cached reads, serving-table check, live data checks
 │   ├── charts.py            # Altair chart helpers and colors
+│   ├── components.py        # page sections shared by the Q1-Q4 views
+│   ├── theme.py, style.css  # page styling, photo banners and their credits
+│   ├── assets/              # banner photos (public domain / CC) and icons
 │   └── views/               # overview, q1-q4 pages, reports, data explorer
 ├── src/
 │   ├── common/          # Shared by every dataset
@@ -260,10 +186,17 @@ Pistachio_Data_Eng_Final_Project/
 │   │   └── build.py         # rebuild the serving tables from sql/serving/
 │   └── analysis/        # Q1-Q4 results from the serving tables (pandas, no Streamlit)
 │       ├── loaders.py       # the only module that reads the database
+│       ├── summary.py       # Summary (headline, KPIs, key insights, limitations, sources) and formatters
 │       ├── q1_supply.py … q4_prediction.py
+│       ├── figures.py       # key charts shared by the app and the report
+│       ├── palette.py       # pistachio color palette
 │       └── report.py        # downloadable Markdown / HTML report
+├── tests/
+│   └── test_analysis.py # rules behind the Q1-Q4 answers (unittest)
 └── data/
     ├── raw/             # Not in git: source files are in S3 (see raw/README.md)
+    ├── external/
+    │   └── market_events.csv  # outside events with sources, loaded into serving.market_events
     ├── extract/
     │   ├── acp/
     │   ├── usda_psd/2026-11-22/manifest.json
@@ -281,5 +214,4 @@ Pistachio_Data_Eng_Final_Project/
         └── fao_prices/quality_log.csv
 ```
 
-The JSONL files are from the earlier workflow. The current loader writes raw
-records directly to PostgreSQL. Clean CSV exports are optional.
+JSONL files are from the earlier workflow; the loader now writes raw records straight to PostgreSQL.

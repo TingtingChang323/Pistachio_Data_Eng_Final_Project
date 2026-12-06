@@ -295,6 +295,19 @@ checks (check_name, failures) AS (
           AND (target_price_usd_per_kg IS NULL OR producer_price_usd_per_kg IS NULL
                OR production_mt IS NULL OR ending_stocks_mt IS NULL OR export_mt IS NULL)
         ORDER BY 1)
+
+    -- market_events (category and source URL are enforced by the table's CHECK constraints) ------
+
+    UNION ALL SELECT 'market_events: every event country is in dim_country', ARRAY(
+        SELECT e.year || ' ' || e.m49 FROM serving.market_events AS e
+        WHERE e.m49 IS NOT NULL AND NOT EXISTS (SELECT 1 FROM serving.dim_country AS d WHERE d.m49 = e.m49)
+        ORDER BY 1)
+
+    UNION ALL SELECT 'market_events: every event falls within the years the data covers', ARRAY(
+        SELECT year || ' ' || event FROM serving.market_events
+        WHERE year < (SELECT min(year) FROM serving.world_trade_year)
+           OR year > (SELECT max(left(report_month, 4)::integer) FROM serving.us_shipments_monthly)
+        ORDER BY 1)
 )
 SELECT
     check_name,

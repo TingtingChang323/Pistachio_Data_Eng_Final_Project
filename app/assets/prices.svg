@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Price tag">
+  <ellipse cx="48" cy="86" rx="26" ry="4" fill="#E4DCC8"/>
+  <path d="M50 14h26a6 6 0 0 1 6 6v26L46 82a6 6 0 0 1-8 0L14 58a6 6 0 0 1 0-8z" fill="#93C572"/>
+  <circle cx="68" cy="28" r="6" fill="#FBF8F1"/>
+  <text x="44" y="60" font-family="Georgia, serif" font-size="26" font-weight="700" fill="#23301A" text-anchor="middle" transform="rotate(-45 44 54)">$</text>
+</svg>

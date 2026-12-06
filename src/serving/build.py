@@ -28,6 +28,7 @@ TABLES = (
     "importer_year",
     "world_trade_year",
     "price_model_features",
+    "market_events",
 )
 
 

@@ -54,7 +54,10 @@ features AS (
         s.ending_stocks_mt,
         s.exports_mt AS psd_exports_mt,
         s.domestic_consumption_mt,
-        round(100 * s.ending_stocks_mt / NULLIF(s.domestic_consumption_mt, 0), 2) AS stocks_to_use_pct,
+        -- Use = domestic consumption + exports (USDA's definition): exporters such as Iran sell most
+        -- of the crop abroad, so consumption alone would put their stocks-to-use far above 100%.
+        round(100 * s.ending_stocks_mt
+              / NULLIF(s.domestic_consumption_mt + s.exports_mt, 0), 2) AS stocks_to_use_pct,
         round(100 * (s.production_mt / NULLIF(lag(s.production_mt) OVER (PARTITION BY s.m49
                                                 ORDER BY s.market_year_start), 0) - 1), 2)
             AS production_yoy_pct

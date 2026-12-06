@@ -8,6 +8,8 @@ import subprocess
 
 import pandas as pd
 
+from src.common.settings import REPO_ROOT
+
 
 def json_value(value):
     """Encode data as a SQL JSONB expression without interpolating raw text."""
@@ -28,10 +30,13 @@ def connection_label():
 
 
 def _psql(sql, *options):
-    """Run SQL through psql, stopping at the first error, and return stdout."""
+    """Run SQL through psql, stopping at the first error, and return stdout.
+
+    psql runs from the repository root, so \\copy paths in SQL files are repository-relative.
+    """
     result = subprocess.run(
         ["psql", "-X", "-q", "-w", "-v", "ON_ERROR_STOP=1", *options],
-        input=sql, text=True, capture_output=True, env=_environment(),
+        input=sql, text=True, capture_output=True, env=_environment(), cwd=REPO_ROOT,
     )
     if result.returncode:
         raise RuntimeError(result.stderr.strip() or "PostgreSQL command failed")

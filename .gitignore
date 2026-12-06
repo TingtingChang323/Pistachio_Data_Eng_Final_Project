@@ -18,5 +18,6 @@ data/raw/*
 !data/extract/**
 !data/clean/**
 !data/quality/**
+!data/external/**
 *.lock
 .DS_Store
