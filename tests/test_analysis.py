@@ -11,7 +11,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from src.analysis import q1_supply, q3_prices, q4_prediction
+from src.analysis import q1_supply, q2_demand, q3_prices, q4_prediction
 from src.analysis.summary import pct_change_at
 
 
@@ -83,6 +83,19 @@ class WeatherShockTest(unittest.TestCase):
 
         self.assertEqual(receipts["month"], "2026-10")
         self.assertEqual(receipts["before_mt"], 700.0)
+
+
+class ImporterShiftTest(unittest.TestCase):
+    def test_one_unusual_year_does_not_set_the_trend(self):
+        # Hong Kong's imports collapse but spike in the final year. Comparing endpoints would call
+        # that growth; the window averages must still show the decline.
+        im = pd.DataFrame({"name": "Hong Kong", "year": [2015, 2016, 2017, 2022, 2023, 2024],
+                           "import_mt": [100.0, 100.0, 100.0, 10.0, 10.0, 200.0]})
+
+        shift = q2_demand.importer_shift(im, before=range(2015, 2018), after=range(2022, 2025))
+
+        self.assertGreater(im.import_mt.iloc[-1], im.import_mt.iloc[0])
+        self.assertLess(shift.loc["Hong Kong", "change"], 0)
 
 
 class PriceLinkTest(unittest.TestCase):

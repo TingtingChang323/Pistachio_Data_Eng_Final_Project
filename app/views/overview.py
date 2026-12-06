@@ -1,6 +1,6 @@
 import streamlit as st
 
-from src.analysis import loaders, q1_supply, q2_demand, q3_prices
+from src.analysis import loaders, q1_supply, q2_demand, q3_prices, q4_prediction
 
 st.title("Pistachio Market Explorer")
 st.caption("Live from the pipeline's serving tables: USDA PSD, FAOSTAT trade and producer prices, "
@@ -10,9 +10,11 @@ ws = loaders.world_supply()
 wt = loaders.world_trade()
 im = loaders.importer_year()
 ex = loaders.exporter_year()
-q1 = q1_supply.summarize(ws)
-q2 = q2_demand.summarize(ws, wt, im)
-q3 = q3_prices.summarize(wt, ex)
+events = loaders.market_events()
+q1 = q1_supply.summarize(ws, events, loaders.us_inventory())
+q2 = q2_demand.summarize(ws, wt, im, events)
+q3 = q3_prices.summarize(wt, ex, events)
+q4 = q4_prediction.summarize(q4_prediction.prepare(loaders.price_model_features()))
 us = q2_demand.summarize_us_shipments(loaders.us_shipments(), loaders.us_export_destinations())
 
 last, prev = ws.iloc[-1], ws.iloc[-2]
@@ -31,14 +33,11 @@ for label, summary, target in [
     ("Q1 · Supply", q1, "views/q1_supply.py"),
     ("Q2 · Demand & trade", q2, "views/q2_demand.py"),
     ("Q3 · Markets & prices", q3, "views/q3_prices.py"),
+    ("Q4 · Price prediction", q4, "views/q4_prediction.py"),
 ]:
     with st.container(border=True):
         st.markdown(f"**{label}**: {summary.headline}")
         st.page_link(target, label="Explore →")
-with st.container(border=True):
-    st.markdown("**Q4 · Price prediction**: compare simple models against the historical-price "
-                "baseline with a live backtest, and pick the features yourself.")
-    st.page_link("views/q4_prediction.py", label="Explore →")
 
 st.subheader("Data coverage")
 st.dataframe(loaders.read_metadata("source_coverage"), hide_index=True, width="stretch")

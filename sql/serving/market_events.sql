@@ -12,6 +12,7 @@ CREATE TABLE serving.market_events (
     year        integer NOT NULL,
     m49         text,
     category    text    NOT NULL CHECK (category IN ('weather', 'policy', 'consumer')),
+    label       text    NOT NULL,  -- short name for headlines and chart marks
     event       text    NOT NULL,
     source_name text    NOT NULL,
     source_url  text    NOT NULL CHECK (source_url LIKE 'https://%')

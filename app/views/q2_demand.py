@@ -2,6 +2,7 @@ import altair as alt
 import streamlit as st
 
 import charts
+import components
 from src.analysis import loaders, q2_demand
 
 st.title("Q2 · How have consumption and trade patterns changed?")
@@ -9,7 +10,7 @@ st.title("Q2 · How have consumption and trade patterns changed?")
 ws = loaders.world_supply()
 wt = loaders.world_trade()
 im = loaders.importer_year()
-summary = q2_demand.summarize(ws, wt, im)
+summary = q2_demand.summarize(ws, wt, im, loaders.market_events())
 st.info(summary.headline)
 
 tab_world, tab_importers, tab_us = st.tabs(["World consumption & exports", "Importers", "US shipments"])
@@ -73,7 +74,8 @@ with tab_importers:
                              scale=charts.color_scale(["Producers (exporters)", "Importers"], {}), fmt=",.0f"))
     st.caption("Above 2,500 counts as highly concentrated. Exports are concentrated in a few growers; "
                "imports are spread over many buyers.")
-    st.table(summary.tables["Top importers, first vs latest year"])
+    st.markdown(f"**{q2_demand.IMPORTER_TABLE}**")
+    st.dataframe(summary.tables[q2_demand.IMPORTER_TABLE], hide_index=True, width="stretch")
 
 with tab_us:
     sh = loaders.us_shipments()
@@ -107,3 +109,7 @@ with tab_us:
     with right:
         charts.show(charts.bars(by_country, "acp_destination", "quantity_mt", f"Top 15 destinations, {cy} to date",
                                 "Metric tons", horizontal=True, sort="-x", height=420), by_country)
+
+st.subheader("Findings")
+components.bullet_list(summary.findings)
+components.limitations(summary)

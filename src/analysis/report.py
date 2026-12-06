@@ -42,7 +42,7 @@ def build(sections: list[str], features: list[str] | None = None) -> list[tuple[
             ws, loaders.market_events(), loaders.us_inventory())
     if "Q2 · Demand & trade" in sections:
         summaries["Q2 · Demand: how have consumption and trade patterns changed?"] = q2_demand.summarize(
-            ws, wt, loaders.importer_year())
+            ws, wt, loaders.importer_year(), loaders.market_events())
     if "US shipments (ACP)" in sections:
         s = q2_demand.summarize_us_shipments(loaders.us_shipments(), loaders.us_export_destinations())
         summaries[s.headline] = Summary(headline="", findings=s.findings)
