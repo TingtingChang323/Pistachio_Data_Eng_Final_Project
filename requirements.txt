@@ -1,6 +1,8 @@
 pdfplumber>=0.11,<0.12
 boto3[crt]>=1.41,<2
-streamlit>=1.50,<2
+# Keep the tested frontend bundle deterministic across macOS, Linux and cloud deploys.
+# Upgrade deliberately with the cross-platform startup suite in .github/workflows/tests.yml.
+streamlit==1.68.0
 altair>=5,<7
 pandas>=2.2,<4
 numpy>=1.26,<3

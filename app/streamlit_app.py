@@ -2,7 +2,7 @@
 
     streamlit run app/streamlit_app.py
 
-Reads PostgreSQL through psql using the PG* environment variables (see README).
+Reads PostgreSQL through psql using .env or the PG* environment variables (see README).
 """
 
 import sys
@@ -34,6 +34,7 @@ pages = {
 }
 page = st.navigation(pages)
 
+startup_error = ""
 with st.sidebar:
     st.html(f'<div class="pst-brand"><img src="{theme.icon("pistachio")}" alt="">'
             '<span>Pistachio<br>Market Explorer</span></div>')
@@ -48,11 +49,20 @@ with st.sidebar:
     try:
         missing = db.missing_serving_tables()
     except RuntimeError as error:
-        st.error(f"Cannot reach the database.\n\n{error}")
-        st.stop()
-    if missing:
-        st.error("Serving tables not built: " + ", ".join(f"`{t}`" for t in missing)
-                 + ". Build them with `python -m src.pipeline --stages serving checks`.")
-        st.stop()
+        startup_error = f"Cannot reach the database.\n\n{error}"
+    else:
+        if missing:
+            startup_error = ("Serving tables not built: " + ", ".join(f"`{t}`" for t in missing)
+                             + ". Build them with `python -m src.pipeline --stages serving checks`.")
+    if startup_error:
+        st.error("The app needs setup before it can load. See the main page for details.")
+
+# A fatal error must never live only in the sidebar. Streamlit collapses the sidebar on narrow
+# windows and some browsers restore that collapsed state, which otherwise leaves a blank main page.
+if startup_error:
+    st.title("Pistachio Market Explorer")
+    st.error(startup_error)
+    st.info("Run `scripts/setup_db.sh` once, then reload this page.")
+    st.stop()
 
 page.run()
