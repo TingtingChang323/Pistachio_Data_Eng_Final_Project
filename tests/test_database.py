@@ -50,6 +50,11 @@ class EnvFileTest(unittest.TestCase):
             message = database._explain("fe_sendauth: no password supplied")
         self.assertIn("db.example.com:5432:pistachio:team:<password>", message)
 
+    @mock.patch("src.common.database.subprocess.run", side_effect=FileNotFoundError)
+    def test_missing_psql_has_an_actionable_error(self, _run):
+        with self.assertRaisesRegex(RuntimeError, "brew install postgresql@17"):
+            database.query("SELECT 1;")
+
 
 if __name__ == "__main__":
     unittest.main()

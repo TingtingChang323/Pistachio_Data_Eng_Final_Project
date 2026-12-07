@@ -87,10 +87,16 @@ def _psql(sql, *options):
 
     psql runs from the repository root, so \\copy paths in SQL files are repository-relative.
     """
-    result = subprocess.run(
-        ["psql", "-X", "-q", "-w", "-v", "ON_ERROR_STOP=1", *options],
-        input=sql, text=True, capture_output=True, env=environment(), cwd=REPO_ROOT,
-    )
+    try:
+        result = subprocess.run(
+            ["psql", "-X", "-q", "-w", "-v", "ON_ERROR_STOP=1", *options],
+            input=sql, text=True, capture_output=True, env=environment(), cwd=REPO_ROOT,
+        )
+    except FileNotFoundError as error:
+        raise RuntimeError(
+            "The `psql` command is not installed or is not on PATH. Install PostgreSQL 17 "
+            "(`brew install postgresql@17` on macOS), then run scripts/setup_db.sh."
+        ) from error
     if result.returncode:
         raise RuntimeError(_explain(result.stderr.strip()) or "PostgreSQL command failed")
     return result.stdout

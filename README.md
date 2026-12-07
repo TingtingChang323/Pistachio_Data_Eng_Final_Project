@@ -114,12 +114,14 @@ A Streamlit app with one page per question (Q1-Q4), a downloadable live report a
 ```bash
 conda activate pistachio
 streamlit run app/streamlit_app.py        # opens http://localhost:8501
-python -m unittest discover tests         # analysis rules, no database needed
+python -m unittest discover tests         # analysis and app-startup checks; no database needed
 ```
 
 - **Connection** Same `.env` / `PG*` settings as the pipeline; `team` is enough. The sidebar shows where it connects.
 - **Freshness** Cached for five minutes; **Refresh data** in the sidebar reloads.
 - **Missing tables** Listed in the sidebar; build them with `python -m src.pipeline --stages serving checks`.
+- **Blank or setup page** Run `scripts/setup_db.sh` once. Fatal startup errors are shown in the main page as
+  well as the sidebar, so a collapsed sidebar can never hide the reason the app did not load.
 
 ## Optional S3 Upload
 
