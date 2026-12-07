@@ -109,7 +109,7 @@ psql -X -v ON_ERROR_STOP=1 -f sql/quality_checks/serving_checks.sql     # every 
 
 ## Explore the Data (Web App)
 
-A Streamlit app with one page per question (Q1-Q4), a downloadable live report and a data explorer.
+A Streamlit app with one page per question (Q1-Q4), a downloadable live report and, under **Data engineering**, a pipeline architecture page (sources, cleaning rules, bronze/silver/gold tables, live lineage) and a data explorer.
 
 ```bash
 conda activate pistachio
@@ -157,7 +157,7 @@ Pistachio_Data_Eng_Final_Project/
 │   ├── components.py        # page sections shared by the Q1-Q4 views
 │   ├── theme.py, style.css  # page styling, photo banners and their credits
 │   ├── assets/              # banner photos (public domain / CC) and icons
-│   └── views/               # overview, q1-q4 pages, reports, data explorer
+│   └── views/               # overview, q1-q4 pages, reports, pipeline architecture, data explorer
 ├── src/
 │   ├── common/          # Shared by every dataset
 │   │   ├── settings.py      # REPO_ROOT, S3 bucket and region
@@ -175,7 +175,8 @@ Pistachio_Data_Eng_Final_Project/
 │   ├── fao_trade/
 │   ├── fao_prices/
 │   ├── serving/
-│   │   └── build.py         # rebuild the serving tables from sql/serving/
+│   │   ├── build.py         # rebuild the serving tables from sql/serving/
+│   │   └── lineage.py       # which tables feed which, read from sql/serving/ (architecture page)
 │   └── analysis/        # Q1-Q4 results from the serving tables (pandas, no Streamlit)
 │       ├── loaders.py       # the only module that reads the database
 │       ├── summary.py       # Summary (headline, KPIs, key insights, limitations, sources) and formatters
@@ -187,7 +188,8 @@ Pistachio_Data_Eng_Final_Project/
 │   └── setup_db.sh      # one-time shared-database setup
 ├── tests/
 │   ├── test_analysis.py # rules behind the Q1-Q4 answers (unittest)
-│   └── test_database.py # .env parsing and connection error messages
+│   ├── test_database.py # .env parsing and connection error messages
+│   └── test_lineage.py  # lineage read from sql/serving/ matches the build order
 └── data/
     ├── raw/             # Not in git: source files are in S3 (see raw/README.md)
     ├── external/

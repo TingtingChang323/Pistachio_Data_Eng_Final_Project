@@ -27,8 +27,9 @@ pages = {
         st.Page("views/q3_prices.py", title="Q3 · Markets & prices"),
         st.Page("views/q4_prediction.py", title="Q4 · Price prediction"),
     ],
-    "Outputs": [
-        st.Page("views/reports.py", title="Live reports"),
+    "Outputs": [st.Page("views/reports.py", title="Live reports")],
+    "Data engineering": [
+        st.Page("views/architecture.py", title="Pipeline architecture"),
         st.Page("views/data_explorer.py", title="Data explorer"),
     ],
 }
