@@ -24,32 +24,23 @@ psql -X -v ON_ERROR_STOP=1 -f sql/raw_clean/fao_trade.sql
 psql -X -v ON_ERROR_STOP=1 -f sql/raw_clean/fao_prices.sql
 ```
 
-Another server: set `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE`, and keep passwords in `~/.pgpass`.
+Another server: set `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` in `.env` or the shell, and keep passwords in `~/.pgpass`.
 
 ## Shared Database (AWS RDS)
 
 Teammates read as `team` (password from the database owner); the pipeline writes as `postgres`.
+Run this once; it creates `.env`, downloads the RDS certificate, saves the password in `~/.pgpass` and tests the connection.
 
 ```bash
-# 1. Certificate (once)
-mkdir -p ~/.postgresql
-curl -o ~/.postgresql/rds-global-bundle.pem https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem
-
-# 2. Password (once; replace <user> and <password>)
-echo "pistachio-db.cefceqasov05.us-east-1.rds.amazonaws.com:5432:pistachio:<user>:<password>" >> ~/.pgpass
-chmod 600 ~/.pgpass
-
-# 3. Connection (every terminal session)
-export PGHOST="pistachio-db.cefceqasov05.us-east-1.rds.amazonaws.com"
-export PGPORT=5432
-export PGUSER=team
-export PGDATABASE=pistachio
-export PGSSLMODE=verify-full
-export PGSSLROOTCERT="$HOME/.postgresql/rds-global-bundle.pem"
-
-psql -c "select current_user;"                           # test
-unset PGHOST PGPORT PGUSER PGSSLMODE PGSSLROOTCERT       # back to local
+scripts/setup_db.sh                  # as team
+scripts/setup_db.sh postgres         # as postgres, to write raw and clean tables
+python -m src.common.database        # test the connection at any time
 ```
+
+- **Settings** The app and pipeline read `.env` (git-ignored, from [.env.example](.env.example)) from any terminal or IDE; nothing to export.
+- **Order** Exported `PG*` variables override `.env`; delete `.env` to use a local server.
+- **psql** Run `set -a; source .env; set +a` first so plain `psql` uses the same settings.
+- **"no password supplied"** psql found no password for that host and user: rerun `scripts/setup_db.sh`, or check the `~/.pgpass` line (`chmod 600`).
 
 ## Run the Whole Pipeline
 
@@ -118,7 +109,7 @@ psql -X -v ON_ERROR_STOP=1 -f sql/quality_checks/serving_checks.sql     # every 
 
 ## Explore the Data (Web App)
 
-A Streamlit app with one page per question (Q1-Q4), a downloadable live report and a data explorer.
+A Streamlit app with one page per question (Q1-Q4), a downloadable live report and, under **Data engineering**, a pipeline architecture page (sources, cleaning rules, bronze/silver/gold tables, live lineage) and a data explorer.
 
 ```bash
 conda activate pistachio
@@ -126,7 +117,7 @@ streamlit run app/streamlit_app.py        # opens http://localhost:8501
 python -m unittest discover tests         # analysis rules, no database needed
 ```
 
-- **Connection** Same `PG*` variables as the pipeline; `team` is enough.
+- **Connection** Same `.env` / `PG*` settings as the pipeline; `team` is enough. The sidebar shows where it connects.
 - **Freshness** Cached for five minutes; **Refresh data** in the sidebar reloads.
 - **Missing tables** Listed in the sidebar; build them with `python -m src.pipeline --stages serving checks`.
 
@@ -144,6 +135,7 @@ aws s3api get-bucket-versioning --bucket pistachio-project --region us-east-1   
 ```text
 Pistachio_Data_Eng_Final_Project/
 ├── .gitignore
+├── .env.example         # database connection; copy to .env (scripts/setup_db.sh does)
 ├── README.md
 ├── environment.yml      # conda env `pistachio` (Python 3.12)
 ├── requirements.txt
@@ -165,11 +157,11 @@ Pistachio_Data_Eng_Final_Project/
 │   ├── components.py        # page sections shared by the Q1-Q4 views
 │   ├── theme.py, style.css  # page styling, photo banners and their credits
 │   ├── assets/              # banner photos (public domain / CC) and icons
-│   └── views/               # overview, q1-q4 pages, reports, data explorer
+│   └── views/               # overview, q1-q4 pages, reports, pipeline architecture, data explorer
 ├── src/
 │   ├── common/          # Shared by every dataset
 │   │   ├── settings.py      # REPO_ROOT, S3 bucket and region
-│   │   ├── database.py      # psql query, DataFrame and JSONB helpers
+│   │   ├── database.py      # psql query, DataFrame and JSONB helpers; reads .env
 │   │   ├── s3.py            # Upload or verify a raw object
 │   │   ├── files.py         # Atomic manifest writes
 │   │   └── quality_log.py   # Findings log for download-dated sources
@@ -183,7 +175,8 @@ Pistachio_Data_Eng_Final_Project/
 │   ├── fao_trade/
 │   ├── fao_prices/
 │   ├── serving/
-│   │   └── build.py         # rebuild the serving tables from sql/serving/
+│   │   ├── build.py         # rebuild the serving tables from sql/serving/
+│   │   └── lineage.py       # which tables feed which, read from sql/serving/ (architecture page)
 │   └── analysis/        # Q1-Q4 results from the serving tables (pandas, no Streamlit)
 │       ├── loaders.py       # the only module that reads the database
 │       ├── summary.py       # Summary (headline, KPIs, key insights, limitations, sources) and formatters
@@ -191,8 +184,12 @@ Pistachio_Data_Eng_Final_Project/
 │       ├── figures.py       # key charts shared by the app and the report
 │       ├── palette.py       # pistachio color palette
 │       └── report.py        # downloadable Markdown / HTML report
+├── scripts/
+│   └── setup_db.sh      # one-time shared-database setup
 ├── tests/
-│   └── test_analysis.py # rules behind the Q1-Q4 answers (unittest)
+│   ├── test_analysis.py # rules behind the Q1-Q4 answers (unittest)
+│   ├── test_database.py # .env parsing and connection error messages
+│   └── test_lineage.py  # lineage read from sql/serving/ matches the build order
 └── data/
     ├── raw/             # Not in git: source files are in S3 (see raw/README.md)
     ├── external/
